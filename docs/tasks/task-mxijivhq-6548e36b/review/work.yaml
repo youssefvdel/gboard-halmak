@@ -1,0 +1,56 @@
+task: "task-mxijivhq-6548e36b"
+reviewer: "judge"
+target: "work"
+verdict: "pass"
+reasons:
+  - "ACC-1 pass: RESEARCH.md (289 lines) carries exactly one distinct verdict token NONE-FOUND (1 occurrence, CHECK-5), pinned importable/selectable definition (lines 6-22), checked: 2026-12-11 throughout, and underlying data/catalog.json evidence (section 1.2) explicitly instead of the JS-loaded static fetch alone (section 1.1, 0/0/0)."
+  - "ACC-2 pass: audit trail names user URL ?app=com.google.android.inputmethod.latin, official MorpheApp sources, 9 verbatim web queries (section 3), exact catalog regex (section 1.4), raw patches-list name/description scan over 33 bundles with near-miss table (section 4), and closing paragraph (section 7) naming searched sets/terms/date for NONE-FOUND."
+  - "ACC-3 pass: PLAN.md section 1 documents twelvehouse repo, patch names (iOS QWERTY layout, iOS flick layout, Immediate globe key, Change package name), v1.4.0 2026-11-26, GPL-3.0, pushed 2026-12-02, supported 18.6.3.1002251336 + 18.5.4-18.5.11 arm64 APK targets, exact 7-step non-root Morphe apply path, GLYPHCHEMY provenance gate (THIRD-PARTY-NOTICES + git log/blame, lines 100-105), and states no duplicate implementation started (line 107)."
+  - "ACC-4 pass: PLAN.md section 2 gives target-version criteria for user-obtained APK (aapt2 dump badging, apksigner --print-certs Google pins, adb dumpsys record), apktool investigation of res/xml/softkey/key_mapping/shared bottom-row/symbol id/method-language registration/assets/include-order/defcache with feasibility gate STOP-or-replan, Morphe template/resource-patch/fingerprint strategy, build/sign/install outside tree; section 3 gives PASS-only-if-every-row / FAIL-otherwise protocol incl. 48h soak; no on-device success claimed anywhere (explicit negations RESEARCH line 289, PLAN lines 11-13, 83-84, 280-281)."
+  - "ACC-5 pass: PLAN.md lines 258-275 state no skeleton built, 3 exact blockers (user APK version/ABI unknown + APKs banned from tree, O-06 feasibility unverified, user layout spec unsupplied), single first build step (obtain APK outside tree, aapt2 + apktool decode, fill resource-id table, answer gate, only then clone template), and prototype-not-for-device label for any future skeleton; tree scan found no skeleton/source/mpp files."
+  - "ACC-6 pass: CHECK-4 exit 0 verbatim; independent find for .apk/.aab/.keystore/.jks/.key/.pem and grep for PRIVATE KEY material returned nothing."
+  - "Spot-checks today (2026-12-11) match docs: catalog.json bundles=782 compatibilities=3189 and exactly 33 Gboard bundles in exact RESEARCH order; twelvehouse v1.4.0 2026-11-26 GPL-3.0 pushed 2026-12-02 with all PLAN targets/options/signatures; official MorpheApp patches-list v2.5.0 289 patches packages exactly YouTube/YouTube Music/Reddit; GLYPHCHEMY latest v1.1.0 2026-12-10; template ./gradlew buildAndroid + generatePatchesList claims verified verbatim. No invented/mismatched URL, version, or date found (MorpheApp newest release entry v2.6.0-dev.9 2026-12-10 is a prerelease in releases list, /releases/latest returns stable v2.5.0 - tag/date exist, not invented)."
+checks:
+  - cmd: "test -s RESEARCH.md && grep -qiE 'EXISTING|NONE-FOUND|INCONCLUSIVE' RESEARCH.md && grep -q '2026-12-11' RESEARCH.md"
+    exit: 0
+    result: "CHECK-1 exit 0 in project root"
+  - cmd: "grep -qi 'com.google.android.inputmethod.latin' RESEARCH.md && grep -qi 'morphe-patches.software' RESEARCH.md"
+    exit: 0
+    result: "CHECK-2 exit 0"
+  - cmd: "test -s PLAN.md && grep -qiE 'Gboard|Morphe|INCONCLUSIVE' PLAN.md"
+    exit: 0
+    result: "CHECK-3 exit 0"
+  - cmd: "test -s RESEARCH.md && test -s PLAN.md && test -z \"$(find . \\( -name '*.apk' -o -name '*.aab' \\) -print -quit)\" && ! grep -RInE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' --exclude-dir=.git ."
+    exit: 0
+    result: "CHECK-4 exit 0, no output; no .apk/.aab, no private-key material"
+  - cmd: "test \"$(grep -oiE 'EXISTING|NONE-FOUND|INCONCLUSIVE' RESEARCH.md | tr '[:lower:]' '[:upper:]' | sort -u | wc -l)\" -eq 1"
+    exit: 0
+    result: "CHECK-5 exit 0; distinct tokens = NONE-FOUND only, occurrences=1 (uniq -c: 1 NONE-FOUND)"
+  - cmd: "grep -q 'data/catalog.json' RESEARCH.md && grep -q '782' RESEARCH.md && grep -qi 'twelvehouse' PLAN.md && grep -q '18.6.3.1002251336' PLAN.md && grep -qi 'aapt2 dump badging' PLAN.md && grep -qi 'prototype-not-for-device' PLAN.md"
+    exit: 0
+    result: "CHECK-6 exit 0; wc -l RESEARCH.md=289 PLAN.md=281"
+  - cmd: "grep -oiE 'EXISTING|NONE-FOUND|INCONCLUSIVE' RESEARCH.md | tr '[:lower:]' '[:upper:]' | sort -u; grep -nF 'not user-importable' RESEARCH.md; grep -nF 'not a new letter layout' RESEARCH.md"
+    exit: 0
+    result: "distinct verdict-token count == 1 (NONE-FOUND); preset iOS patches classified 'Preset always-on rearrangement, not user-importable' lines 126-129, never mislabelled importable layouts; PLAN line 37-38 likewise 'not a new selectable/importable layout'"
+  - cmd: "for p in twelvehouse 18.6.3.1002251336 18.5.11 GPL-3.0 v1.4.0 aapt2\\ dump\\ badging apktool 'feasibility gate' '48h soak' PASS FAIL prototype-not-for-device THIRD-PARTY-NOTICES 'git log' 'git blame' GLYPHCHEMY signatureCheckBypassPatch keyboardDefCacheRefreshPatch 'No skeleton built' 'Single first build step' bottomLeftKeys markActiveModeKey; do grep -qiF \"$p\" PLAN.md || echo MISSING $p; done"
+    exit: 0
+    result: "hardest-case PLAN content probe: every listed token OK, zero MISSING (also 2026-11-26, 2026-12-02, morphe.software/add-source, exact blocker, Change package name)"
+  - cmd: "curl -fsSL https://morphe-patches.software/data/catalog.json -o /tmp/opencode/judge-mxijivhq/catalog.json && python3 count bundles/compatibilities/Gboard-targeting repos + diff vs RESEARCH section 1.3 list"
+    exit: 0
+    result: "spot-check 1 PASS: bundles=782 compatibilities=3189 store contains com.google.android.inputmethod.latin; Gboard count=33, RESEARCH listed count=33, exact order match True, missing=empty extra=empty"
+  - cmd: "curl -fsSL https://api.github.com/repos/twelvehouse/gboard-ios-style-jp-en-morphe-patches/releases/latest; curl -fsSL https://api.github.com/repos/twelvehouse/gboard-ios-style-jp-en-morphe-patches; curl -fsSL https://raw.githubusercontent.com/twelvehouse/gboard-ios-style-jp-en-morphe-patches/main/patches-list.json"
+    exit: 0
+    result: "spot-check 2 PASS: tag_name=v1.4.0 published_at=2026-11-26T08:53:37Z; license spdx GPL-3.0 pushed_at=2026-12-02T12:03:26Z; patches-list v1.4.0 4 patches incl iOS QWERTY (bottomLeftKeys) + iOS flick (markActiveModeKey), targets exactly 18.6.3.1002251336-release-arm64-v8a + 18.5.11/18.5.10/18.5.9/18.5.6/18.5.4.993608717-release-arm64-v8a APK isExperimental=False signatures 7ce83c1b.../f0fd6c5b... - all match PLAN section 1.1"
+  - cmd: "curl -fsSL https://raw.githubusercontent.com/MorpheApp/morphe-patches/main/patches-list.json | python3 version/count/packages; curl -fsSL https://api.github.com/repos/assc0d3r/GLYPHCHEMY/releases/latest"
+    exit: 0
+    result: "spot-check 3 PASS: official version=2.5.0 count=289 packages exactly [com.google.android.apps.youtube.music, com.google.android.youtube, com.reddit.frontpage] counts 67/133/84; GLYPHCHEMY latest tag v1.1.0 2026-12-10 matches PLAN 1.2"
+  - cmd: "curl -fsSL https://raw.githubusercontent.com/MorpheApp/morphe-patches-template/main/README.md; curl -fsSL https://raw.githubusercontent.com/MorpheApp/morphe-patches-template/main/patches/build.gradle.kts; grep -n 'buildAndroid|generatePatchesList|patches-\\*\\.mpp' both"
+    exit: 0
+    result: "spot-check 4 PASS: template README line 69/141-142 './gradlew buildAndroid' -> patches/build/libs/patches-*.mpp and build.gradle.kts register generatePatchesList + named buildAndroid dependsOn it - PLAN 2c claim exact, not copied blindly"
+  - cmd: "curl -sS https://morphe-patches.software/ | grep -o 'data/[a-z-]*\\.json' | sort -u; curl -sS -o /dev/null -w '%{http_code}' https://api.github.com/repos/kveld9/kveld-morphe-patches; curl -fsSL 'https://api.github.com/repos/MorpheApp/morphe-patches/releases?per_page=3'"
+    exit: 0
+    result: "index HTML references data/bundles.json data/catalog.json data/whats-new.json (RESEARCH 1.1 exact); kveld9 API http 404 (RESEARCH OPEN note exact); MorpheApp releases[0]=v2.6.0-dev.9 2026-12-10 prerelease=True (RESEARCH line 167 tag/date exist)"
+  - cmd: "find . -path ./.git -prune -o -type f \\( -name '*.apk' -o -name '*.aab' -o -name '*.keystore' -o -name '*.jks' -o -name '*.key' -o -name '*.pem' -o -name '*.kt' -o -name '*.kts' -o -name '*.mpp' \\) -print; grep -c 'checked: 2026-12-11' RESEARCH.md PLAN.md"
+    exit: 0
+    result: "no apk/aab/key/skeleton files in tree; checked: 2026-12-11 count RESEARCH=31 PLAN=20, unique checked date in both files is 2026-12-11 only"
+findings: []
