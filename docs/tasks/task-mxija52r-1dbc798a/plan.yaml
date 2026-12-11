@@ -1,0 +1,150 @@
+task: "task-mxija52r-1dbc798a"
+status: "draft"
+rounds: 1
+goal: "Research-first for Gboard (com.google.android.inputmethod.latin): RESEARCH.md with exactly one dated verdict on whether a Morphe/ReVanced-derived patch/bundle adds custom keyboard layouts, plus PLAN.md with the verified reuse path for preset patches found and, for importable/user-defined layouts, a ready-to-build plan; no on-device success claimed without device evidence, no APK/AAB or key material in tree."
+appetite: "Docs-only run: 2 files at project root (RESEARCH.md, PLAN.md). No patch code, no skeleton, no APK handling in tree. Cut scope before quality if a source cannot be opened primary on 2026-12-11: mark it OPEN in RESEARCH.md, never as fact."
+scope:
+  writes:
+    - "/home/youssefvdel/Projects/custom-gboard/RESEARCH.md"
+    - "/home/youssefvdel/Projects/custom-gboard/PLAN.md"
+  not_touched:
+    - "No .apk/.aab and no private-key material anywhere in project tree; user APK only outside tree in a later build phase"
+    - "No patch source code, no skeleton build in this run (blocker stated in PLAN.md per REQ-6/ACC-5)"
+    - "No git init/commit/push, no Play release, no public patched-APK release, no rooted system-app replacement"
+    - "Nothing else under /home/youssefvdel/Projects; read-only network fetches only"
+verdict_definition: "For the single verdict word in RESEARCH.md, 'custom keyboard layout' means a user-importable or arbitrary user-defined letter layout (user supplies own key arrangement/XML/JSON at patch or runtime, selectable as a new layout in Gboard settings). Preset always-on rearrangements are documented separately as adjacent found patches, without using a second verdict token in RESEARCH.md."
+options:
+  - id: "OPT-1"
+    idea: "Verdict EXISTING: preset iOS QWERTY/flick rearrangements (twelvehouse, GLYPHCHEMY) count as custom layouts; document reuse only."
+    verdict: "rejected"
+    why: "Loses on scope fidelity: ACC-2 audit terms are custom/importable layout and ACC-4 pass criteria require a selectable layout producing correct typing; preset patches are always-on rearrangements with no user-supplied layout and no new selectable entry (F-11/F-20), so an unscoped EXISTING verdict would mislead a user expecting their own layout."
+  - id: "OPT-2"
+    idea: "Verdict INCONCLUSIVE: ask the user one definition question (preset vs own arbitrary layout) before emitting any verdict."
+    verdict: "rejected"
+    why: "Loses on cost/time: research already supports a scoped verdict plus full preset documentation; the definition question becomes a decision gate inside PLAN.md before any build, so blocking the research deliverable on it buys no evidence. Reversible later by re-scoping RESEARCH.md if the user answers preset-only."
+  - id: "OPT-3"
+    idea: "Verdict NONE-FOUND scoped to importable/user-defined selectable layouts; document preset iOS patches as adjacent reuse path in PLAN.md and give the ACC-4 ready-to-build plan for importable layouts."
+    verdict: "chosen"
+    why: "Wins on scope fidelity plus reversibility: honest for both readings of 'custom', passes ACC-1..ACC-6, starts no duplicate implementation, and keeps the costly build gated on the user APK and feasibility check."
+  - id: "OPT-4"
+    idea: "Build a Morphe patch skeleton now (prototype-not-for-device) for a custom layout in this run."
+    verdict: "rejected"
+    why: "Loses on risk/evidence: exact target Gboard version, ABI and user layout spec are unknown (O-02/O-06) and contract forbids APKs in tree, so any skeleton builds against guessed resource ids and cannot pass a meaningful check; smallest correct change is the documented first build step after the APK investigation gate."
+decisions:
+  - id: "ADR-1"
+    decision: "Pin verdict definition to importable/user-defined selectable layout; emit exactly one verdict token (NONE-FOUND) in RESEARCH.md and ban the other two verdict tokens from that file."
+    alternative_beat: "OPT-1 unscoped EXISTING"
+    why: "ACC-2/ACC-4 language and F-20 negative evidence; a second verdict token breaks ACC-1 'exactly one verdict' under strict reading."
+  - id: "ADR-2"
+    decision: "Document twelvehouse (primary) and GLYPHCHEMY (secondary, with provenance warning) preset reuse in PLAN.md; start no duplicate patch implementation this run."
+    alternative_beat: "OPT-4 build now / copying GLYPHCHEMY iOS patches"
+    why: "Reuse-first constraint in contract; GLYPHCHEMY provenance unchecked (O-04) and its own README reports apply failures on 18.8.3-release (F-13)."
+  - id: "ADR-3"
+    decision: "No skeleton this run; PLAN.md states exact blocker and single first build step (apktool investigation of user-obtained APK outside tree, then template clone)."
+    alternative_beat: "OPT-4 skeleton now"
+    why: "REQ-6 permits no-skeleton with blocker named; O-02/O-06 gates make a skeleton unverifiable decoration today."
+assumptions:
+  - "Planner live verification 2026-12-11 reproduced explorer counts: catalog.json 782 bundles / 3189 compatibilities / 33 Gboard-targeting bundles; official MorpheApp/morphe-patches patches-list.json version 2.5.0, 289 patches, compatiblePackages exactly YouTube, YouTube Music, Reddit (packageName field)."
+  - "Planner live verification 2026-12-11: twelvehouse v1.4.0 (2026-11-26), GPL-3.0, pushed 2026-12-02, iOS QWERTY + iOS flick patches target 18.6.3.1002251336 and 18.5.4-18.5.11 arm64 APK builds; GLYPHCHEMY v1.1.0 (2026-12-10), license NOASSERTION via API with GPLv3 LICENSE head per F-13."
+  - "Morphe template primary source opened via search 2026-12-11: github.com/MorpheApp/morphe-patches-template plus MorpheApp/morphe-patcher docs (patch anatomy/fingerprints); builder must re-open and cite exact URLs/dates in PLAN.md, never cite from memory."
+steps:
+  - id: "PLAN-1"
+    req: "REQ-2/REQ-3 (ACC-1, ACC-2); answers O-01"
+    files: ["/home/youssefvdel/Projects/custom-gboard/RESEARCH.md"]
+    does: "Open RESEARCH.md with: title, package com.google.android.inputmethod.latin, 'checked: 2026-12-11', the verdict_definition verbatim in substance, and exactly one verdict token NONE-FOUND as the verdict line. Ban the strings EXISTING and INCONCLUSIVE (any case) from RESEARCH.md entirely: write 'preset patches found' / 'present today' instead of 'existing', and never write 'inconclusive'. State the preset patches are documented in PLAN.md section 1 (no second verdict word here)."
+    check: "CHECK-5"
+  - id: "PLAN-2"
+    req: "REQ-2/REQ-3 (ACC-1, ACC-2); answers O-05 (partial)"
+    files: ["/home/youssefvdel/Projects/custom-gboard/RESEARCH.md"]
+    does: "Catalog audit section: record that static fetch of https://morphe-patches.software/?app=com.google.android.inputmethod.latin on 2026-12-11 rendered 0 apps/0 bundles/0 patches because the index is JS-loaded (F-02), then cite the underlying data https://morphe-patches.software/data/catalog.json fetched directly on 2026-12-11 (782 bundles, 3189 compatibilities, store entry for com.google.android.inputmethod.latin, 33 Gboard-targeting bundles listed by repo name in an appendix - reproduce F-04 list). Record the exact regex terms used over patch names: layout|qwerty|dvorak|colemak|azerty|qwertz|import.*(key|layout)|custom keyboard|keyboard layout, and the hits classified in F-05. Note residual incompleteness: catalog is community-submitted (O-05)."
+    check: "CHECK-6"
+  - id: "PLAN-3"
+    req: "REQ-2/REQ-3 (ACC-1, ACC-2)"
+    files: ["/home/youssefvdel/Projects/custom-gboard/RESEARCH.md"]
+    does: "Official + community audit section, every claim with primary URL + checked: 2026-12-11: (a) MorpheApp/morphe-patches README + raw patches-list.json (v2.5.0 main, 289 patches, packages YouTube/YouTube Music/Reddit only, PR scope statement), GitHub API license GPL-3.0 / pushed 2026-12-11 / latest v2.6.0-dev.9 (F-08/F-09); (b) the 9 websearch queries verbatim from F-07 with date; (c) raw patches-list.json name-OR-description scan result over the 33 Gboard bundles (F-06) with near-miss table: Custom Hold Popups, Custom Theme (ZIP/Rboard import), Custom Symbols, Custom Key Sounds = NOT layout import; Enable split keyboard / Enable accessibility layout = built-in flag unlocks; (d) jasonwu1994/Gboard-patches, JZ6/Flexboard, ImNoammm, adobo, kveld9 summaries (F-14/F-15/F-16, kveld9 GitHub API 404 noted, cite only if opened primary); (e) n810 standalone apktool mod explicitly NOT a Morphe catalog bundle (F-17); (f) closing definition-gap paragraph (F-20) naming exactly what was searched and when."
+    check: "CHECK-1"
+  - id: "PLAN-4"
+    req: "REQ-4 content included under NONE-FOUND branch (ACC-3); answers O-04 (gate), O-03 (no success claim)"
+    files: ["/home/youssefvdel/Projects/custom-gboard/PLAN.md"]
+    does: "PLAN.md section 1 'Adjacent preset patches (reuse path, no duplicate implementation started)': twelvehouse/gboard-ios-style-jp-en-morphe-patches - patch names 'iOS QWERTY layout' + 'iOS flick layout', release v1.4.0 released 2026-11-26, GPL-3.0, pushed 2026-12-02 (upstream activity), supported Gboard 18.6.3.1002251336 + 18.5.11/18.5.10/18.5.9/18.5.6/18.5.4.993608717-release-arm64-v8a APK, isExperimental=false, options bottomLeftKeys/markActiveModeKey, always-on semantics + layout ids from F-11, mechanism dependencies signatureCheckBypassPatch + keyboardDefCacheRefreshPatch and apksigner cert pins from F-12. Exact non-root apply steps: add https://github.com/twelvehouse/gboard-ios-style-jp-en-morphe-patches as Morphe source (or morphe.software/add-source deep link from its README), obtain the exactly matching stock Gboard APK the user-side way (outside project tree), select the iOS patches, apply, use 'Change package name' if stock Gboard is a preinstalled system app, install side-by-side, clear Gboard data/defcache after updating a patched install (F-12 comment), enable patched Gboard in Android keyboard settings. GLYPHCHEMY subsection: v1.1.0 2026-12-10, iOS patches declare 18.8.1-beta/18.8.3-beta/18.8.3-release arm64, GPLv3 LICENSE head (API NOASSERTION), identical descriptions to twelvehouse + its README apply-failure warning (81 applied/~88 failed/2 skipped on 18.8.3-release, no device verification) - required pre-reuse check: read THIRD-PARTY-NOTICES.md and git log/blame for the iOS patch files (O-04). State plainly: no on-device apply/test evidence in this run (O-03)."
+    check: "CHECK-6"
+  - id: "PLAN-5"
+    req: "REQ-5 (ACC-4); answers O-02, O-06"
+    files: ["/home/youssefvdel/Projects/custom-gboard/PLAN.md"]
+    does: "PLAN.md section 2 'Ready-to-build plan for an importable/user-defined layout': (a) Target-version selection criteria for an APK the user obtains themselves (Play/device extraction, stored OUTSIDE project tree): exact versionName+versionCode, ABI arm64-v8a, file type APK (not bundle/split), prefer a version with preset precedent and a recorded resource-id table (18.6.3.1002251336-release-arm64-v8a first candidate per F-12); verify with 'aapt2 dump badging <apk>' (package/version/sdk) and 'apksigner verify --print-certs <apk>' (Google cert pins 7ce83c1b.../f0fd6c5b...) run outside tree; record user phone model/Android/ABI/version via 'adb shell dumpsys package com.google.android.inputmethod.latin' (O-02). (b) Investigation steps from that APK: apktool decode outside tree; locate keyboard definition entry points (res/xml layout bodies, softkey/key_mapping definitions, shared bottom-row layout id, symbol keyboard id, method/language registration in manifest/res/xml, assets), include-order/last-include-wins behaviour and defcache (F-18); determine whether a NEW selectable layout needs language/settings registration + decoder/dictionary coupling - feasibility gate O-06: if a new selectable entry is not achievable by resource patch, STOP and re-plan with fallback scope = preset rearrangement patch, never patch around it. (c) Morphe architecture + fingerprint strategy: clone MorpheApp/morphe-patches-template (re-open README + MorpheApp/morphe-patcher docs on build day, cite URL+date in PLAN.md); resource-patch layout per twelvehouse precedent (bundled XML under patches/src/main/resources/<name>/, per-version resource-id table ids/<version>-release.txt, dependsOn signature-bypass + defcache-refresh equivalents located in opened bundle sources); fingerprints only if bytecode hook needed (Fingerprint naming convention, minimal patch from patcher docs 2_2/3_structure); decide at investigation gate whether user layout is a patch option (user-supplied XML/JSON at patch time) or bundled preset - record decision as ADR in PLAN.md. (d) Build/sign/install: template build commands from its README/build.gradle.kts as opened that day (expected ./gradlew :patches:buildAndroid + generatePatchesList per F-14 precedent - builder must verify actual task names, not copy blindly), sign patched output only with a user keystore kept OUTSIDE project tree (never committed), install side-by-side via renamed package, enable as IME; stock/patched APKs never enter project tree."
+    check: "CHECK-6"
+  - id: "PLAN-6"
+    req: "REQ-5/REQ-6 (ACC-4, ACC-5); answers O-02, O-03, O-06"
+    files: ["/home/youssefvdel/Projects/custom-gboard/PLAN.md"]
+    does: "PLAN.md section 3 'On-device test protocol (no success claimed yet)': preconditions record phone/Android/ABI/exact Gboard version + patched build id; steps: install side-by-side, enable IME, open Gboard settings and select the custom layout, type fixed test strings covering letters, shift/caps, numbers, symbols page, long-press popups and the custom keys (include a Dvorak-style remap probe string if that is the chosen layout), switch to stock layout and back, force-stop + clear data, reboot, 48h soak with logcat watch for signing self-check crashes (F-18 delayed-crash hazard). PASS only if every row passes: layout selectable in settings, every test string types exactly correct characters, no crash/ANR, survives reboot and data-clear with defcache refresh, stock layouts unaffected. FAIL if any row fails - record failing row, logcat excerpt, version ids; no partial-success language. Then 'Skeleton decision' subsection: NO skeleton built this run; exact blocker = (1) user APK exact version/ABI unknown (O-02) and APKs are banned from the tree, (2) new-selectable-layout feasibility unverified until apktool investigation (O-06), (3) user layout spec itself not yet supplied (which arrangement/XML). Single first build step: obtain user APK outside tree, run aapt2 dump badging + apktool decode, fill the per-version resource-id table and answer the O-06 gate; only then clone the template. Future skeleton, if built, must be labelled prototype-not-for-device and build via one documented command exiting 0."
+    check: "CHECK-6"
+  - id: "PLAN-7"
+    req: "REQ-7 (ACC-6) + all acceptance"
+    files: ["/home/youssefvdel/Projects/custom-gboard/RESEARCH.md", "/home/youssefvdel/Projects/custom-gboard/PLAN.md"]
+    does: "Final hygiene + gate pass: confirm no .apk/.aab and no private-key material in tree, run every acceptanceCmd verbatim from contract.yaml in project root, and quote exit codes/results in the builder report. If any check fails, fix the doc (never weaken checks, never shorten thresholds) and re-run."
+    check: "CHECK-4"
+checks:
+  - id: "CHECK-1"
+    cmd: "test -s RESEARCH.md && grep -qiE 'EXISTING|NONE-FOUND|INCONCLUSIVE' RESEARCH.md && grep -q '2026-12-11' RESEARCH.md"
+    expect: "exit 0 (ACC-1)"
+  - id: "CHECK-2"
+    cmd: "grep -qi 'com.google.android.inputmethod.latin' RESEARCH.md && grep -qi 'morphe-patches.software' RESEARCH.md"
+    expect: "exit 0 (ACC-2)"
+  - id: "CHECK-3"
+    cmd: "test -s PLAN.md && grep -qiE 'Gboard|Morphe|INCONCLUSIVE' PLAN.md"
+    expect: "exit 0 (ACC-4 machine check)"
+  - id: "CHECK-4"
+    cmd: "test -s RESEARCH.md && test -s PLAN.md && test -z \"$(find . \\( -name '*.apk' -o -name '*.aab' \\) -print -quit)\" && ! grep -RInE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' --exclude-dir=.git ."
+    expect: "exit 0, no output (ACC-6)"
+  - id: "CHECK-5"
+    cmd: "test \"$(grep -oiE 'EXISTING|NONE-FOUND|INCONCLUSIVE' RESEARCH.md | tr '[:lower:]' '[:upper:]' | sort -u | wc -l)\" -eq 1"
+    expect: "exit 0: exactly one distinct verdict token in RESEARCH.md (stricter than ACC-1)"
+  - id: "CHECK-6"
+    cmd: "grep -q 'data/catalog.json' RESEARCH.md && grep -q '782' RESEARCH.md && grep -qi 'twelvehouse' PLAN.md && grep -q '18.6.3.1002251336' PLAN.md && grep -qi 'aapt2 dump badging' PLAN.md && grep -qi 'prototype-not-for-device' PLAN.md"
+    expect: "exit 0: underlying-data audit, reuse path, APK verification and skeleton labelling all present"
+acceptance_map:
+  - acc: "ACC-1"
+    covers: "RESEARCH.md one verdict NONE-FOUND (scoped definition), checked: 2026-12-11, primary URLs incl. catalog.json underlying data"
+    steps: ["PLAN-1", "PLAN-2", "PLAN-3"]
+    checks: ["CHECK-1", "CHECK-5"]
+  - acc: "ACC-2"
+    covers: "Audit trail: user URL, official Morphe sources, GitHub searches, exact terms scanned, dated"
+    steps: ["PLAN-1", "PLAN-2", "PLAN-3"]
+    checks: ["CHECK-2", "CHECK-6"]
+  - acc: "ACC-3"
+    covers: "Preset bundle repo/patch/release/version range/license/activity/non-root apply steps documented in PLAN.md section 1; no duplicate implementation started"
+    steps: ["PLAN-4"]
+    checks: ["CHECK-6"]
+  - acc: "ACC-4"
+    covers: "NONE-FOUND branch: target-version criteria, APK investigation (layout loading + signing), Morphe architecture/fingerprints, build/sign/install, on-device pass/fail protocol; no success claimed"
+    steps: ["PLAN-5", "PLAN-6"]
+    checks: ["CHECK-3", "CHECK-6"]
+  - acc: "ACC-5"
+    covers: "No skeleton built: exact blocker + single first build step stated; future skeleton gate labelled prototype-not-for-device with one-command exit-0 build"
+    steps: ["PLAN-6"]
+    checks: ["CHECK-6"]
+  - acc: "ACC-6"
+    covers: "No .apk/.aab, no private-key material in tree"
+    steps: ["PLAN-7"]
+    checks: ["CHECK-4"]
+findings_answered:
+  - id: "FIND-1"
+    fix: "ADR-1 + PLAN-1: verdict definition pinned to importable/user-defined selectable layout; preset patches documented in PLAN.md PLAN-4 without a second verdict token in RESEARCH.md; user definition question retained as decision gate in PLAN.md PLAN-5(c)/PLAN-6."
+  - id: "FIND-2"
+    fix: "PLAN-5(a): aapt2 dump badging + apksigner --print-certs outside tree and adb dumpsys package record exact version/ABI before any apply claim; named as blocker in PLAN-6."
+  - id: "FIND-3"
+    fix: "PLAN-4/PLAN-6: explicit 'no on-device evidence in this run' statements; PLAN-6 protocol defines the only path to a success claim with PASS/FAIL rows."
+  - id: "FIND-4"
+    fix: "PLAN-4 GLYPHCHEMY subsection: mandatory THIRD-PARTY-NOTICES + git log/blame provenance check before any reuse; twelvehouse is the primary documented path."
+  - id: "FIND-5"
+    fix: "PLAN-2/PLAN-3: NONE-FOUND scoped to named searched sets (catalog.json 782 bundles, 33 Gboard bundles, 9 queries, raw patches-list scans) with residual unsubmitted-bundle risk stated in RESEARCH.md; authenticated GitHub code search listed as optional strengthening, not silently assumed."
+  - id: "FIND-6"
+    fix: "PLAN-5(b) feasibility gate: apktool investigation must prove new-selectable-layout feasibility (registration + decoder coupling) or STOP/re-plan to preset fallback; named blocker in PLAN-6."
+  - id: "FIND-7"
+    fix: "PLAN-3(d): kveld9 cited only with its 2026-12-11 GitHub API 404 noted; Forgejo location only if opened primary same day, else omitted."
+test_plan:
+  hardest_case: "Judge applies stricter readings: exactly-one-verdict-token grep (CHECK-5), preset-counts-as-custom reading (covered by PLAN-4 reuse path), and ACC-4 section-by-section check of PLAN.md."
+  failure_path: "Any acceptanceCmd exits non-zero, a primary URL refuses to open, or template task names differ from F-14 precedent: builder records OPEN item, fixes doc, re-runs gate (PLAN-7); never weakens a check."
+  empty_set: "Verifier greps an empty/missing RESEARCH.md: CHECK-1/CHECK-2/CHECK-5 fail by design (test -s guards)."
+  large_case: "Catalog audit lists all 33 Gboard bundles and full target-version lists without truncation; counts 782/3189/33 re-derived by the CHECK-6 commands, not copied from explorer prose alone."
+rollout: "Docs-only delivery at project root; no flag/canary. Rollback = delete RESEARCH.md/PLAN.md (no other state changed). Stop metric: any CHECK-1-CHECK-6 failure blocks builder 'done'. Future build phase stops at the O-06 feasibility gate or on any signing-self-check crash in the PLAN-6 soak."

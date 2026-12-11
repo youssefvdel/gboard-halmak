@@ -1,0 +1,51 @@
+task: "task-mxijghsh-0bdfc644"
+reviewer: "judge"
+target: "plan"
+verdict: "pass"
+matrix:
+  - req: "REQ-1"
+    plan: ["PLAN-1", "PLAN-2", "PLAN-3", "PLAN-4", "PLAN-5", "PLAN-6", "PLAN-7"]
+    checks: ["CHECK-1", "CHECK-2", "CHECK-3", "CHECK-4", "CHECK-5", "CHECK-6"]
+    result: "pass"
+  - req: "REQ-2"
+    plan: ["PLAN-1", "PLAN-2", "PLAN-3"]
+    checks: ["CHECK-1", "CHECK-5"]
+    result: "pass"
+  - req: "REQ-3"
+    plan: ["PLAN-1", "PLAN-2", "PLAN-3"]
+    checks: ["CHECK-2", "CHECK-6"]
+    result: "pass"
+  - req: "REQ-4"
+    plan: ["PLAN-4"]
+    checks: ["CHECK-6"]
+    result: "pass"
+  - req: "REQ-5"
+    plan: ["PLAN-5", "PLAN-6"]
+    checks: ["CHECK-3", "CHECK-6"]
+    result: "pass"
+  - req: "REQ-6"
+    plan: ["PLAN-6"]
+    checks: ["CHECK-6"]
+    result: "pass"
+  - req: "REQ-7"
+    plan: ["PLAN-7"]
+    checks: ["CHECK-4"]
+    result: "pass"
+findings: []
+checks:
+  - cmd: "python3 -c \"import yaml,re; b='docs/tasks/'; p=yaml.safe_load(open(b+'task-mxijghsh-0bdfc644/plan.yaml')); s=yaml.safe_load(open(b+'task-mxijc8c5-2cf21de6/plan.yaml')); r=yaml.safe_load(open(b+'task-mxijghsh-0bdfc644/risks.yaml')); sr=yaml.safe_load(open(b+'task-mxijc8c5-2cf21de6/risks.yaml')); ids=[x['id'] for x in p['checks']]; assert p['status'] in ('draft','review','approved','superseded'); assert all(re.fullmatch(r'PLAN-\\d+',x['id']) and x['check'] in ids for x in p['steps']); assert all(re.fullmatch(r'ACC-\\d+',a['acc']) for a in p['acceptance_map']); assert [x['cmd'] for x in p['checks']]==[x['cmd'] for x in s['checks']]; assert [f['id'] for f in p['findings_answered']]==[f'FIND-{i}' for i in range(1,10)]; pk={k:v for k,v in p.items() if k!='task'}; sk={k:v for k,v in s.items() if k!='task'}; pk['findings_answered']=s['findings_answered']; assert pk==sk; assert r['risks']==sr['risks']; assert all(re.fullmatch(r'RISK-\\d+',x['id']) and x['severity'] in ('blocker','major','minor') and x['check'] in ids for x in r['risks']); print('schema+seed-equality OK', ids)\""
+    exit: 0
+    result: "schema+seed-equality OK ['CHECK-1','CHECK-2','CHECK-3','CHECK-4','CHECK-5','CHECK-6'] FIND-1..FIND-9; diff vs run3 seed task-mxijc8c5-2cf21de6 shows only task id plus planner-added FIND-8/FIND-9 hand-backs (judge-owned review fix, applied by judge in this file: reviewer judge added to each not_run object); all other keys, check cmd strings, step does-texts and risk bodies identical; status draft, PLAN-1..7, CHECK-1..6, ACC-1..6 via acc field, RISK-1..10 severity blocker/major/minor only, every steps[].check/risks[].check/acceptance_map ref resolves; planner did not write review/ (hand-back via findings_answered only, ownership obeyed)"
+  - cmd: "grep -q 'data/catalog.json' docs/tasks/task-mxijghsh-0bdfc644/plan.yaml && grep -q 'twelvehouse/gboard-ios-style-jp-en-morphe-patches' docs/tasks/task-mxijghsh-0bdfc644/plan.yaml && grep -q 'aapt2 dump badging' docs/tasks/task-mxijghsh-0bdfc644/plan.yaml && grep -q 'prototype-not-for-device' docs/tasks/task-mxijghsh-0bdfc644/plan.yaml && grep -q '48h soak' docs/tasks/task-mxijghsh-0bdfc644/plan.yaml && echo 'content-grep OK'"
+    exit: 0
+    result: "content-grep OK; per-REQ content identical to judge-passed run3 seed: ACC1 catalog.json 782/JS-loaded static-fetch caveat/exactly-one-verdict, ACC2 package+regex terms+9 queries+official MorpheApp/name-or-description scan, ACC3 twelvehouse repo v1.4.0 2026-11-26 GPL-3.0 pushed 2026-12-02 18.6.3.1002251336 apply steps/no duplicate, ACC4 aapt2/apksigner/adb dumpsys/apktool res/xml+assets/fingerprint/template/outside-tree/48h soak/PASS criteria/no success claimed, ACC5 no-skeleton blocker+single first build step+prototype-not-for-device, ACC6 find hygiene; scope.writes is exactly RESEARCH.md and PLAN.md at project root"
+  - cmd: "test -z \"$(find . \\( -name '*.apk' -o -name '*.aab' \\) -print -quit)\" && ! grep -RInE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' --exclude-dir=.git ."
+    exit: 0
+    result: "no .apk/.aab and no private-key material in tree at plan stage (find part and grep part of CHECK-4; the test -s RESEARCH.md/PLAN.md guards cannot pass until the builder writes those files, see not_run)"
+not_run:
+  - check: "CHECK-1..CHECK-6 acceptance cmds against RESEARCH.md/PLAN.md"
+    reason: "not run at plan stage because neither root file exists yet (ls: No such file or directory, exit 2); PLAN-7 requires the builder to run every acceptanceCmd verbatim and rollout blocks 'done' on any CHECK-1..CHECK-6 failure, so this is deferred evidence, not a pass claim"
+    reviewer: "judge"
+  - check: "On-device protocol (O-03), user-APK version/ABI record (O-02) and apktool feasibility gate (O-06)"
+    reason: "build-phase items explicitly gated in PLAN-5/PLAN-6 with no success claimed in this run; not runnable at plan stage"
+    reviewer: "judge"
