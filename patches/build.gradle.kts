@@ -18,7 +18,7 @@ patches {
         description = "Halmak layout on the English letter board of Gboard (labels and outputs Halmak; " +
             "English language, dictionary, prediction, spell-check and voice stay stock)"
         source = "https://github.com/MorpheApp/morphe-patches-template"
-        author = "custom-gboard contributors"
+        author = "gboard-halmak contributors"
         contact = "https://github.com/twelvehouse/gboard-ios-style-jp-en-morphe-patches/issues"
         website = "https://github.com/twelvehouse/gboard-ios-style-jp-en-morphe-patches"
         license = "GPLv3"
