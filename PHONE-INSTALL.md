@@ -19,8 +19,14 @@ below (full protocol: PLAN.md section 3).
 Final APK (scratch release dir on this box,
 `/tmp/opencode/halmak-work/release/patched-halmak.apk`):
 
-- size: 80,337,789 bytes
-- SHA-256: `bae5531c7d19a5db35a015c6aabd91965bcb16e90402aecbb6f00dd9565c0220`
+- size: 80,337,867 bytes
+- SHA-256: `ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46`
+- **v3 replaces the v2 APK** (same filename): v3 keeps v2's bottom row
+  (`?123 | Shift | globe | wide spacebar | Backspace | Enter`) but makes
+  Halmak a **separate selectable layout** (in the old Colemak slot,
+  renamed "Halmak") — English (US) **QWERTY is stock again** inside the
+  clone. If you installed v1/v2, install this over it (same signing key)
+  or uninstall first, then pick the Halmak layout as below.
 - manifest package (verified by decode): `com.google.android.inputmethod.latin.halmak`
 - signed with the scratch throwaway keystore (alias recorded in scratch
   release README only — never in this repo)
@@ -85,8 +91,11 @@ Final APK (scratch release dir on this box,
    same way if it is preinstalled).
 3. Switch the current keyboard to the clone (keyboard icon in the
    navigation bar, or the setting above).
-4. If asked to pick a layout inside, choose **English (US)** — Halmak
-   replaces the English board definitions.
+4. Inside the clone's Gboard settings: **Languages > English (US) >
+   Layouts > Halmak** (the slot formerly named Colemak). QWERTY remains
+   available there as the stock layout — Halmak is chosen separately,
+   exactly like Colemak/Dvorak were. Switching back to QWERTY in that
+   list restores the stock English board instantly.
 
 ## First-run test (do all of these)
 
@@ -95,14 +104,43 @@ Final APK (scratch release dir on this box,
 2. Tap each key once: `*` key (home-row centre) types `*`; letters type
    themselves. Type a full sentence — next-word suggestion must appear
    in the strip (proves English prediction is alive).
-3. Shift/caps: tap shift, type `HALMAK` — uppercase at the same positions.
-4. `?123` (bottom left): symbols page and number row look stock.
-5. Long-press `a`: stock accented popup (`à á â…`). Voice input: mic in
+3. **Shift (bottom row, second from left):** tap it, type `HALMAK` —
+   uppercase at the same positions. Confirm caps behaviour matches stock.
+4. **Backspace (bottom row, right of the spacebar):** hold it down —
+   repeats deleting; long-press shows its stock popup/options.
+5. **Bottom row left→right:** `?123` | Shift | globe (only shows with
+   2+ languages) | **wide spacebar** (widest key, centre) | Backspace |
+   Enter. Check each: `?123` opens the stock symbols page/number row,
+   globe switches language when present, Enter inserts a newline /
+   confirms. Spacebar should read ~3× a side key (up to ~4× with one
+   language — stock expansion behaviour, see HALMAK.md decision 7).
+6. Long-press `a`: stock accented popup (`à á â…`). Voice input: mic in
    the suggestion strip works.
-6. **If labels still show old QWERTY order:** the clone cached old
+7. **Near-miss / hit-target test** (Dynamic Key Hit-Target Resizing —
+   Halmak keys are stock views/ids, so decoding *should* follow the
+   touched key; risk: Gboard's touch priors are calibrated to QWERTY
+   positions, see HALMAK.md decision 9): type `th` so prediction expects
+   a next letter, then tap **near the boundary toward the predicted
+   next key** — e.g. aim at `e` (home-row position 7) but slightly
+   off-centre toward its neighbours. Repeat ~10 times, varying the
+   offset. PASS only if the intended letter / correction behaviour is
+   comparable to stock (no constant neighbour substitution, no crash);
+   otherwise report it as a known limitation with what you tapped vs
+   what appeared.
+8. **Popup anchor check:** long-press the first home-row key (`s`,
+   position C01) and the last (`i`, position C09) — popups must anchor
+   on the key itself, not drift or misplace (our C01/C09 omit stock's
+   host frame; this is the runtime risk to watch).
+9. **If labels still show old QWERTY order:** the clone cached old
    definitions — clear the clone's data once (Settings > Apps >
    Halmak/Gboard clone > Storage > Clear data), reopen, retest.
-7. Reboot the phone, reselect the clone keyboard, type the rows again.
+10. **QWERTY intact check:** Languages > English (US) > Layouts >
+    **QWERTY** — type `qwertyuiop` row: must be stock QWERTY order with
+    stock bottom row (Shift/Backspace back at letter-row edges). Repeat
+    the step-7 near-miss taps here and compare feel/accuracy with
+    Halmak. Switch back to **Halmak** and retest row 1. Both layouts
+    must work side by side; switching must not need a restart.
+11. Reboot the phone, reselect the clone keyboard, type the rows again.
 
 PASS = every row above correct, no crash. Any failure = report which row
 failed (plus a screenshot); no partial-success claims.

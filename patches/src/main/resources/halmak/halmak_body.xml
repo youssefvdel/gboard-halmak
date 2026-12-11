@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Halmak phone-normal body for English. Mirrors the stock body layout 0x7f0e03a5 of
      Gboard 18.6.3.1002251336-release-arm64-v8a: SoftKeyboardView wrapping a column with the
-     letters rows and the shared bottom (function) row, plus the trailing stub include.
-     Only the letters-rows include is replaced (halmak_letters_rows); the bottom row
-     (0x7f0e04f2, shared by all letter keyboards) and the stub (0x7f0e01b2) are stock. -->
+     letters rows and the bottom (function) row, plus the trailing stub include.
+     Since v2 both rows are Halmak-specific: halmak_letters_rows (9-9-9, row 3 letters
+     only) and halmak_bottom_row (?123 | Shift | globe | wide spacebar | Backspace |
+     Enter, adapted from stock bottom layout 0x7f0e04f2). The stub include
+     (0x7f0e01b2) stays stock. Other languages and stock bodies are untouched. -->
 <com.google.android.libraries.inputmethod.widgets.SoftKeyboardView style="{{0x7f1501d8}}"
   xmlns:android="http://schemas.android.com/apk/res/android">
     <LinearLayout style="{{0x7f1501e2}}">
         <include layout="@layout/halmak_letters_rows" />
-        <include layout="{{0x7f0e04f2}}" />
+        <include layout="@layout/halmak_bottom_row" />
     </LinearLayout>
     <include layout="{{0x7f0e01b2}}" />
 </com.google.android.libraries.inputmethod.widgets.SoftKeyboardView>

@@ -1,66 +1,96 @@
 task: "task-mxijivhq-6548e36b"
 reviewer: "judge"
 target: "work"
-round: 3
+round: 5
 verdict: "pass"
 history:
   - "round 1: fail — FIND-1 HALMAK.md:216 sht*aeoi missing n (XML/build/test-apply/pinned evidence all passed)"
   - "round 2: pass — FIND-1 fixed to shnt*aeoi, findings []"
-  - "round 3 (phone-ready): pass — renamed final APK + PHONE-INSTALL.md verified below, findings []"
+  - "round 3 (phone-ready v1): pass — renamed clone APK bae5531c... + PHONE-INSTALL.md verified, findings []"
+  - "round 4 (v2+v3 delta + hit-target static audit): fail (docs only) — construction/build/decode/APK all pass; FIND-2 stale HALMAK QWERTY-replacement claims, FIND-3 hit-target docs/test missing. Hit-target conclusion COMPATIBLE-WITH-RISK."
+  - "round 5 (docs-only repair): pass — FIND-2 and FIND-3 resolved in HALMAK.md+PHONE-INSTALL.md only, findings [] below; round-4 construction evidence stands unre-run."
 reasons:
-  - "PHONE-READY ACC-1 pass: /tmp/opencode/halmak-work/release/patched-halmak.apk size 80337789 and sha256 bae5531c7d19a5db35a015c6aabd91965bcb16e90402aecbb6f00dd9565c0220 recomputed by judge; release/decoded apktool.yml versionName 18.6.3.1002251336-release-arm64-v8a versionCode 176071766 minSdk 26 targetSdk 37, manifest package com.google.android.inputmethod.latin.halmak."
-  - "PHONE-READY ACC-2 pass: release/decoded contains halmak_body/halmak_letters_rows/halmak_softkeys/halmak_key_mapping; English else_if (en|en-US|...) halmak_body sits before stock terminal else layout_0x7f0e03a5 and English softkeys+mapping if appended last; mapping decode = 135 mappings (5 blocks x 27) wlrbzqudj/shnt*aeoi/fmvcgpxky (+upper); apply-rename.log: Applied Halmak layout (English board) + Applied Clone app, Changed 2 classes, Saved patched-halmak.apk; input-stock.apk sha256 2b1c28cf650894ead8a95224ac15fce246e61cd54d11e2149c2a13fc24b30d84 = pinned stock hash."
-  - "PHONE-READY ACC-3 pass: PHONE-INSTALL.md (151 lines) completeness probe 40/40 tokens present — exact 18.6.3.1002251336-release-arm64-v8a-only warning + do-not-install, stock untouched side-by-side, USB/LocalSend/adb concrete steps (adb-not-on-box honest), install-from-source + install clone, enable+switch keyboard, fresh-clone clipboard/settings/learned-words note, first-run labels/* key/shift/symbols+number row/long-press/voice mic/next-word suggestion/defcache clear-data retry/reboot + PASS-every-row, rollback uninstall+reselect stock, Play-updates-do-not-update-clone + keystore-reuse-or-fresh-install + signature-bypass + 48h soak, Morphe Manager alternative (patches-1.0.0.mpp + official patches-2.5.0.mpp Clone app, renamed package), explicit Not tested on your device yet (lines 3, 148)."
-  - "PHONE-READY ACC-4 hygiene pass: repo find *.apk/*.aab/*.mpp/*.keystore/*.jks empty excl .git, PRIVATE KEY pattern nomatch; scratch README password value absent from entire repo and PHONE-INSTALL.md (in-process check, value withheld); alias token absent from PHONE-INSTALL.md — it appears only in pre-existing committed HALMAK.md from round 1 (judge-passed rounds 1-2, throwaway alias alone, keystore+password not in repo), recorded here as observation not a new finding; git status = only PHONE-INSTALL.md new (prior work committed at 44da701) plus this review file."
-  - "PHONE-READY ACC-5 honesty pass: guide claims no device success (Not tested on your device yet; decode/apply in scratch only), states Play/system updates do NOT update the clone (lines 118-119), warns exact-version mismatch do-not-install (lines 30-34; full target string line 31, settings-display substring line 33 — works for either display form)."
-  - "ROUND-2 ACC-1 pass (stands): FIND-1 resolved — HALMAK.md:216 shnt*aeoi, wrong sht*aeoi absent; rows wlrbzqudj/shnt*aeoi/fmvcgpxky = 26 letters + * at C05, matching decoded XML."
-  - "ROUND-1 evidence stands (summarized in checks): mapping decode all 5 blocks, pinned APK/Google-cert hashes, judge ./gradlew buildAndroid exit 0 + cleanup, scratch test-apply 2 classes changed, selector order, doc honesty/credits."
+  - "ROUND-5 DOCS PASS: FIND-2 resolved — HALMAK title/status/goal now Colemak-slot truth with QWERTY untouched, decision 6 and s7 selector tail rewritten to Colemak def 0x7f17073e (remaining 0x7f1707ec mentions are untouched/historical/stock-mechanism only); FIND-3 resolved — HALMAK decision 9 + PHONE-INSTALL near-miss step 7/popup-anchor step 8/QWERTY-compare step 10 present with pass-or-known-limitation criteria and NOT-device-tested retained."
+  - "V2+V3 CONSTRUCTION PASS: judge ./gradlew buildAndroid exit 0 -> patches-1.0.2.mpp, cleanup rm -rf build patches/build exit 0; root patched-halmak.apk == scratch release copy size 80337867 sha256 ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46, package com.google.android.inputmethod.latin.halmak, versionName 18.6.3.1002251336-release-arm64-v8a."
+  - "V2 GEOMETRY PASS: decoded-v3 letters row3 = B01..B09 only, no key_pos_shift/key_pos_del in letters file (repo+decode); bottom order [key_pos_switch_to_symbol, key_pos_shift, A02, key_pos_switch_to_next_language, key_pos_space, A06, A08, key_pos_del, key_pos_ime_action] each once, weights 125/125/100/125/375/100/100/125/125, shift+del style 0x7f1506dd; repo halmak_bottom_row.xml identical ids/weights/styles to decode; halmak_body includes halmak_bottom_row (stock 0x7f0e04f2 gone)."
+  - "V3 SELECTOR SAFETY PASS (critical): decoded QWERTY xml_0x7f1707ec has ZERO halmak (grep exit 1), stock @layout/layout_0x7f0e03a5 line 13 + mapping @xml/xml_0x7f170e30 line 16 intact; Colemak xml_0x7f17073e line 12-14 English else_if -> @layout/halmak_body BEFORE terminal else line 15-17 @layout/layout_0x7f0e02c5, lines 22-25 English halmak_softkeys+halmak_key_mapping appended last AFTER stock Colemak softkeys xml_0x7f170f94 (line 19) + mapping xml_0x7f170aa9 (line 20) + xml_0x7f170c04 (line 21). HalmakPatch.kt edits ONLY XML_BODY_SELECTOR=0x7f17073e (line 68) + LAYOUT_STOCK_BODY=0x7f0e02c5 (line 71), never 0x7f1707ec — mapping cannot leak into QWERTY path (different prime def files selected by variant)."
+  - "STRING RENAME + MAPPING PASS: decoded-v3 default values string_0x7f141464 == Halmak (strings.xml:4866), no >Colemak< in default values nor any values-*/strings.xml; repo key_mapping still 5 blocks x27=135 wlrbzqudj/shnt*aeoi/fmvcgpxky, * at C05 x5; HALMAK.md+PHONE-INSTALL.md wrong sht*aeoi count 0, correct shnt*aeoi present in both."
+  - "DOCS PARTIAL (decision 8 + v2 geometry accurate): HALMAK decision 7 (bottom row ids/weights/styles/leftover semantics) and decision 8 (Colemak slot; ime 0x7f170158 -> variant templates 0x7f1706ba colemak/0x7f1706c4 qwerty/0x7f1706bb dvorak -> merges 73d/7eb/747 verified; array 0x7f030021 colemak->0x7f141464 + dvorak->0x7f141480 verified in stock arrays.xml; dex ENGLISH_US_COLEMAK in classes2.dex) match code/decode; PHONE-INSTALL has Languages>English(US)>Layouts>Halmak, QWERTY switch-back+intact test, bottom Shift/Backspace tests, hash ec941f21..., still NOT device-tested. BUT stale v1 claims remain (FIND-2)."
+  - "HIT-TARGET RESIZING: COMPATIBLE-WITH-RISK. Construction statically compatible (see hit_target section); residual risks = ML decoder priors calibrated to stock letter positions, C01/C09 inner host-frame absence (runtime visual/popup-anchor check needed), and no documented near-miss test (FIND-3)."
+  - "HYGIENE PASS: find excl .git shows only ./patched-halmak.apk (named gitignored exception); no *.aab/*.mpp/*.keystore/*.jks; PRIVATE KEY pattern nomatch; git status = intended v2+v3 files only (7 modified + halmak_bottom_row.xml new) + this review file; review/** otherwise untouched."
+findings: []
 checks:
-  - cmd: "ls -l /tmp/opencode/halmak-work/release/patched-halmak.apk && sha256sum /tmp/opencode/halmak-work/release/patched-halmak.apk /tmp/opencode/halmak-work/release/input-stock.apk"
+  - cmd: "./gradlew buildAndroid"
     exit: 0
-    result: "round-3: size 80337789; sha256 bae5531c7d19a5db35a015c6aabd91965bcb16e90402aecbb6f00dd9565c0220 (matches PHONE-INSTALL.md:22-23); input-stock sha256 2b1c28cf650894ead8a95224ac15fce246e61cd54d11e2149c2a13fc24b30d84 = round-1 pinned stock hash"
-  - cmd: "grep versionName/versionCode /tmp/opencode/halmak-work/release/decoded/apktool.yml; grep -o package= /tmp/opencode/halmak-work/release/decoded/AndroidManifest.xml"
+    result: "delta item1: BUILD SUCCESSFUL at repo root, patches/build/libs/patches-1.0.2.mpp 66K (gradle.properties version=1.0.2); log /tmp/opencode/halmak-judge-build-v23.log outside repo"
+  - cmd: "rm -rf build patches/build"
     exit: 0
-    result: "round-3: versionName 18.6.3.1002251336-release-arm64-v8a, versionCode 176071766, minSdk 26 targetSdk 37; manifest package com.google.android.inputmethod.latin.halmak"
-  - cmd: "python3 decode release/decoded/res/xml/halmak_key_mapping.xml via en_softkey_inventory.json inverted; count mappings; cat selector xml_0x7f1707ec.xml"
+    result: "delta item1: build outputs removed, ls confirms no build/ or patches/build/ remain"
+  - cmd: "ls -l patched-halmak.apk /tmp/opencode/halmak-work/release/patched-halmak.apk && sha256sum both"
     exit: 0
-    result: "round-3: 135 mappings, 5 blocks wlrbzqudj/shnt*aeoi/fmvcgpxky (upper in SHIFT/CAPS blocks); halmak files present (body/rows/softkeys press_data=*/key-mapping, asterisk id in ids.xml); English else_if halmak_body before stock else 0x7f0e03a5, softkeys+mapping appended last"
-  - cmd: "cat /tmp/opencode/halmak-work/release/apply-rename.log; ls release/official/"
+    result: "delta item2: both 80337867 bytes, both sha256 ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46"
+  - cmd: "grep versionName/versionCode decoded-v3/apktool.yml; grep package= decoded-v3/AndroidManifest.xml"
     exit: 0
-    result: "round-3: Applied: Halmak layout (English board) + Applied: Clone app; Changed 2 of 22508 classes; Saved to release/patched-halmak.apk; official/patches-2.5.0.mpp present"
-  - cmd: "python3 PHONE-INSTALL.md completeness token probe (40 items: version/stock/transfer/install/enable/fresh-data/first-run keys/defcache/reboot/rollback/updates/keystore-48h/Morphe-alt/not-tested/hash/size)"
+    result: "delta item2: 18.6.3.1002251336-release-arm64-v8a / 176071766 / 26 / 37; package com.google.android.inputmethod.latin.halmak"
+  - cmd: "python3 ids/weights/order analysis decoded-v3 halmak_letters_rows.xml + halmak_bottom_row.xml vs repo; cat decoded halmak_body.xml"
     exit: 0
-    result: "round-3: 40/40 OK, MISSING_COUNT 0; honesty phrases tested-on-device-success all False"
-  - cmd: "grep -n -i 'Not tested on your device|do not install|do not update the clone' PHONE-INSTALL.md"
+    result: "delta item3: letters D01-D09/C01-C09/B01-B09 (27, all weight 100), shift/del absent from letters file; bottom order [switch_to_symbol, shift, A02(100 gone), next_language(125 gone), space(375 gone-attr), A06/A08(100 gone), del, ime_action] weights 125/125/100/125/375/100/100/125/125 shift+del style 0x7f1506dd; repo bottom identical; body includes halmak_bottom_row, stock 0x7f0e04f2 absent"
+  - cmd: "grep -c halmak decoded-v3/res/xml/xml_0x7f1707ec.xml; cat -n xml_0x7f1707ec.xml xml_0x7f17073e.xml; read HalmakPatch.kt lines 67-74,114-146"
     exit: 0
-    result: "round-3: lines 3, 33-34, 118-119, 148 — no device-success claim, no Play-update promise for clone, version-mismatch warning present"
-  - cmd: "python3 in-process secret check: extract alias+password tokens from scratch release/README.txt (values withheld), grep repo tree + PHONE-INSTALL.md; parse final APK v2 cert + keytool match"
+    result: "delta item4 CRITICAL: QWERTY 7ec halmak count 0 (raw grep exit 1), line13 <view layout=@layout/layout_0x7f0e03a5 type=body>, line16 <include href=@xml/xml_0x7f170e30> intact. Colemak 73e line12 <else_if language=en|en-US|en-GB|en-CA|en-AU|en-IN|en-PH|en-ZA|en-NG|en-KE|en-IE|en-NZ|en-SG>, line13 <view layout=@layout/halmak_body type=body>, line15-17 <else><view layout=@layout/layout_0x7f0e02c5 type=body></else>; body view lines19-25 softkeys xml_0x7f170f94, include xml_0x7f170aa9, include xml_0x7f170c04 THEN lines22-25 English if softkeys @xml/halmak_softkeys + include @xml/halmak_key_mapping appended last. Code: XML_BODY_SELECTOR=0x7f17073e only."
+  - cmd: "grep -n string_0x7f141464 decoded-v3/res/values/strings.xml; grep -rn >Colemak< decoded-v3 default + values-*/strings.xml"
     exit: 0
-    result: "round-3: password repo hits NONE, PHONE-INSTALL contains neither alias nor password; alias only in pre-existing committed HALMAK.md (round-1, judged pass rounds 1-2); final APK v2 signer cert sha256 681c9b59244670b44ba5676d7f015ed02b5db3938672be6a75efd25255eb4cf7 matches scratch test.keystore cert via keytool (guide line 149-150 claim verified)"
+    result: "delta item5: strings.xml:4866 <string name=string_0x7f141464>Halmak</string>; >Colemak< absent default (grep exit 1) and in all locale values files (python NONE)"
+  - cmd: "python3 decode repo halmak_key_mapping.xml via en_softkey_inventory.json; count sht*aeoi vs shnt*aeoi in HALMAK.md/PHONE-INSTALL.md"
+    exit: 0
+    result: "delta item6: 135 mappings, 5 blocks wlrbzqudj/shnt*aeoi/fmvcgpxky (+upper), * at C05 x5; wrong sht*aeoi count 0 in both docs, correct present"
+  - cmd: "git diff HEAD -- HALMAK.md PHONE-INSTALL.md; grep Layouts/halmak/QWERTY-intact/bottom-tests/ec941f21/Not-tested PHONE-INSTALL.md; grep 0x7f1707ec/replacing HALMAK.md"
+    exit: 0
+    result: "delta item7: PHONE-INSTALL steps correct (Layouts>Halmak L95, switch-back L97, QWERTY intact test L122, bottom Shift L107/Backspace L109/order L111, hash ec941f21 L23, Not tested L3+L170, Colemak slot consumed implied L26 'old Colemak slot renamed Halmak' + L95 'formerly named Colemak'); HALMAK decision7/8 + s7 v2/v3 bullets accurate BUT stale claims at L1, L11, L174-176, L368-370 -> FIND-2"
   - cmd: "find . -path ./.git -prune -o -type f \\( -name '*.apk' -o -name '*.aab' -o -name '*.mpp' -o -name '*.keystore' -o -name '*.jks' \\) -print; ! grep -RInE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' --exclude-dir=.git .; git status --short"
     exit: 0
-    result: "round-3 hygiene exit 0: find empty, PRIVATE KEY nomatch; git status shows only ?? PHONE-INSTALL.md plus this review file (prior builder work committed 44da701)"
-  - cmd: "grep -n sht\\*aeoi HALMAK.md"
-    exit: 1
-    result: "round-2 FIND-1 check: no output, exit 1 = wrong string absent (desired); negated form exit 0"
-  - cmd: "grep -n shnt\\*aeoi HALMAK.md && sed -n 214,220p HALMAK.md"
+    result: "delta item8: only ./patched-halmak.apk (gitignored exception); PRIVATE KEY nomatch; status = 7 modified v2+v3 files + ?? halmak_bottom_row.xml + this review file"
+  - cmd: "python3 Halmak letters views: class/style/id census decoded-v3 halmak_letters_rows.xml; sample lines D01/C01/C05/B01"
     exit: 0
-    result: "round-2: line 216 wlrbzqudj / shnt*aeoi /, line 217 fmvcgpxky — 26 letters each once, * at C05; still correct in round 3 ((! grep sht) && grep shnt) exit 0"
-  - cmd: "python3 decode repo halmak_key_mapping.xml via en_softkey_inventory.json inverted, all 5 blocks (round-1, summarized)"
+    result: "hit-target (1): 27/27 views are com.google.android.libraries.inputmethod.widgets.SoftKeyView style @style/style_0x7f1506d4, ids D01-D09/C01-C09/B01-B09 stock; e.g. <SoftKeyView android:id=@id/D01 weight=100 style=0x7f1506d4>, C01/C05/B01 identical pattern; key_mapping targets STOCK English softkey hex ids from en_softkey_inventory (decoder receives correct char id per view)"
+  - cmd: "cat stock decoded layout_0x7f0e03b1.xml lines 18-35; styles.xml 0x7f1506b5/0x7f1506d4/0x7f1506ba items"
     exit: 0
-    result: "wlrbzqudj/shnt*aeoi/fmvcgpxky default+email+URI; upper in SHIFT,CAPS+CAPS+SHIFT; 27 entries/block, 26 letters once + * at C05; home letter-by-letter C01=s C02=h C03=n C04=t C05=* C06=a C07=e C08=o C09=i"
-  - cmd: "sha256sum scratch gboard-18.6.3.apk; apktool.yml; cd scratch && python3 certsha.py (round-1, summarized)"
+    result: "hit-target (2): stock C01/C09 = SoftKeyView weight150 style 0x7f1506b5 CONTAINING LinearLayout>FrameLayout @id/host style 0x7f1506d5 (inner host child); Halmak C01/C09 = self-closing SoftKeyView weight100 style 0x7f1506d4, no host child. 6b5 items = gravity/tag .keytop/visibility/layout size defaults, 6d4 parent 6ba = background/foreground only — no padding/touch-delegate items; outer SoftKeyView rect is weight-driven in both, so touch rects/boundaries are computed from present outer views identically in kind. FINDING: host/style = visuals/content-anchor (label centering, popup host), not touch-rect computation statically; residual runtime risk = popup/label anchor for edge keys s/i without @id/host child, verify on device. Top-row delta: Halmak 9 keys, no D10, no centre <Space> spacers (stock 03b1 lines 10/27/43 Spaces are non-SoftKeyView spacers) — adjacency D05|D06 direct."
+  - cmd: "python3 census stock decoded/res/layout: layouts with D-row but no D10; SoftKeyView count distribution"
     exit: 0
-    result: "SHA-256 2b1c28cf650894ead8a95224ac15fce246e61cd54d11e2149c2a13fc24b30d84; 176071766/18.6.3.1002251336-release-arm64-v8a/26/37; Google cert f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
-  - cmd: "./gradlew buildAndroid (round-1 at project root, summarized)"
+    result: "hit-target (3): 78 stock layouts have D-row without D10 (incl. 9-key D01-D09 e.g. layout_0x7f0e02f3, 7-key, 8-key, 1-key); SoftKeyView counts 1..69 files across stock layouts — keyboard code necessarily iterates present SoftKeyViews, does not require D01-D10 complete set; Halmak 27 letters + 9 bottom views within stock range"
+  - cmd: "grep -n -i 'hit.target|near.miss|boundary|touch decod|resiz' HALMAK.md PHONE-INSTALL.md"
     exit: 0
-    result: "BUILD SUCCESSFUL exit 0, patches-1.0.0.mpp 62K; then rm -rf build patches/build exit 0"
-findings: []
+    result: "hit-target (4): NONE in either doc -> FIND-3 (minor): missing (a) compatibility rationale sentences and (b) on-device near-miss test (th -> boundary tap toward predicted key -> confirm, compare QWERTY switch)"
+  - cmd: "grep -n sht HALMAK.md round-2 carried check (! grep sht*aeoi && grep shnt*aeoi)"
+    exit: 0
+    result: "round-2 evidence stands: wrong absent, correct line 216 present"
+  - cmd: "./gradlew buildAndroid round-1 + sha256/certsha round-1 (summarized, prior rounds)"
+    exit: 0
+    result: "prior: build exit 0 1.0.0, pinned stock sha 2b1c28cf..., Google cert f0fd6c5b...; v1 phone APK bae5531c... superseded by ec941f21... in v3"
 phone_ready:
+  verdict: "pass (round 3, v1 APK bae5531c...)"
+  note: "superseded by v2+v3 ec941f21... above"
+v2_v3:
+  verdict: "fail (docs only — FIND-2, FIND-3)"
+  construction: "build 1.0.2 exit 0; APK parity ec941f21...; v2 bottom geometry exact; v3 Colemak-slot selector safe (QWERTY 7ec zero halmak); string Halmak; mapping unchanged 135"
+  hit_target_resizing: "COMPATIBLE-WITH-RISK"
+  hit_target_evidence:
+    - "static-compatible: 27/27 letter views stock SoftKeyView class + stock style 0x7f1506d4 + stock D/C/B position ids + stock English softkey ids via mapping (Colemak def lines 22-25); decoder inputs (view rects + char ids) identical in kind to stock layouts"
+    - "variable-count tolerant by stock precedent: 78 stock layouts lack D10 (incl. stock 9-key top rows), SoftKeyView counts 1..69"
+    - "C01/C09 host delta is visual/anchor only statically: outer SoftKeyView (touch view) present in both, weight-driven rect; inner @id/host FrameLayout absent in Halmak — popup/label runtime residual for edge keys s/i"
+    - "residual risk named: ML touch-decoder priors are calibrated to stock letter positions/language patterns; Halmak remaps positions (like Colemak/Dvorak do vs QWERTY) so predicted-next-key boundary shifts may be miscalibrated in practice — must be measured on device with the near-miss test in FIND-3, compare Halmak vs QWERTY switch-back"
+  hygiene: "find only gitignored root patched-halmak.apk; no PRIVATE KEY; git status intended v2+v3 files only + this review file"
+round5_docs_only:
   verdict: "pass"
-  final_apk: "/tmp/opencode/halmak-work/release/patched-halmak.apk size 80337789 sha256 bae5531c7d19a5db35a015c6aabd91965bcb16e90402aecbb6f00dd9565c0220 package com.google.android.inputmethod.latin.halmak versionName 18.6.3.1002251336-release-arm64-v8a"
-  guide: "PHONE-INSTALL.md 151 lines, completeness 40/40, no missing/wrong step found"
-  observations_not_findings:
-    - "alias token (scratch README) appears only in pre-existing committed HALMAK.md (round-1 judged pass); absent from PHONE-INSTALL.md; password absent everywhere; keystore not in repo"
-    - "version check line 33 quotes settings-display substring 18.6.3.1002251336 while line 31 gives full target string — substring match works for either phone display form"
-  hygiene: "find empty, no PRIVATE KEY pattern, git status only PHONE-INSTALL.md new + this review file"
+  summary: "FIND-2 resolved, FIND-3 resolved; no code/XML/build changes since round-4 evidence (gradle/decode not re-run, no docs claim contradicts it)"
+  checks:
+    - cmd: "sed -n 1,20p HALMAK.md; grep -n 0x7f1707ec HALMAK.md; grep -n -i replacing/replaces HALMAK.md PHONE-INSTALL.md"
+      exit: 0
+      result: "FIND-2: L1 title '(separate selectable layout in the Colemak slot)'; status v3 QWERTY untouched; goal L11-16 Colemak slot, QWERTY stock+selectable, 7ec untouched; L22 v1/v2 via 7ec marked superseded historical; L118 stock-mechanism description only; decision6 L186 Colemak 73e + 7ec untouched; s7 tail L407 Colemak selector current, 7ec untouched (v1/v2 superseded); stale-replacement grep exit 1 nomatch"
+    - cmd: "sed -n decision9 HALMAK.md (lines 249-272); sed -n 115,150p PHONE-INSTALL.md"
+      exit: 0
+      result: "FIND-3 resolved: decision 9 rationale = stock SoftKeyView + style 0x7f1506d4 + stock D/C/B ids + stock softkey ids, bounds+key-id decoding incl boundary resizing regardless of position, variable-count tolerance (lack D10/C10, spacers dropped), C01/C09 host visual/anchoring only (touch rect = outer weight slot); residuals (a) ML priors QWERTY-calibrated may miscalibrate near-miss, (b) omitted @id/host popup/label anchoring; conclusion statically compatible + device verification required, pass-if-comparable criteria. PHONE step7 near-miss (type th, boundary tap toward predicted e ~10x varying offset, PASS comparable/no-constant-substitution/no-crash else known limitation), step8 long-press s(C01)/i(C09) popup-anchor, step10 QWERTY intact + repeat near-miss compare + switch back; NOT tested retained PHONE L3+L186, HALMAK status NOT verified"
+    - cmd: "git diff --stat HEAD; git diff --stat HEAD -- patches/ gradle.properties; find *.apk/*.mpp/*.keystore/*.jks; ! grep PRIVATE KEY; shnt counts"
+      exit: 0
+      result: "collateral: code diffstat identical to round 4 (HalmakPatch 109, body 10, letters 13, ids 13, gradle 2) = v2+v3 delta already judged; docs diff grew only by round-5 repair (HALMAK 197, PHONE 56 lines changed vs HEAD); find only gitignored root patched-halmak.apk; PRIVATE KEY nomatch; shnt*aeoi count 1 each doc, sht*aeoi 0 each; build/patches-build absent"

@@ -1,16 +1,26 @@
-# Halmak layout on Gboard (English board replacement) — spec and evidence
+# Halmak layout on Gboard (separate selectable layout in the Colemak slot) — spec and evidence
 
 checked: 2026-12-11
 
-Status: **v1 built and test-applied in scratch; NOT verified on a device.**
+Status: **v3 built and test-applied in scratch (Halmak as a selectable
+layout in the Colemak slot, renamed display string; QWERTY untouched);
+NOT verified on a device.**
 No on-device success is claimed anywhere in this file. The on-device test
 protocol is PLAN.md section 3 (pointer below).
 
 ## 1. Goal
 
-Halmak layout on Gboard by **replacing the English (US) letter-board
-definitions** with Halmak labels **and** outputs, while keeping the English
-language/dictionary/prediction/spell-check/voice stock.
+Halmak layout on Gboard as a **new selectable layout occupying the stock
+Colemak slot** (display string renamed "Colemak" → "Halmak"), with Halmak
+labels **and** outputs. English (US) **QWERTY stays stock and selectable**
+(its prime def `0x7f1707ec` is untouched); Halmak is selected separately
+in Languages > English (US) > Layouts. The English
+language/dictionary/prediction/spell-check/voice stay stock in both
+layouts.
+
+*Historical note:* v1/v2 replaced the English board definitions directly
+via the QWERTY def (`0x7f1707ec`); that approach is **superseded** by v3
+(decision 8) and survives only as fallback history in sections 6–7.
 
 Reason (user, 2026-12-11): FUTO's prediction/spell-check is bad, Gboard's is
 good. Prediction works on the output text, so the English dictionary must
@@ -31,9 +41,10 @@ f m v c g p x k y
 - Top row (9 keys): `w l r b z q u d j`
 - Home row (9 keys): `s h n t * a e o i`
 - Bottom row (9 keys): `f m v c g p x k y`
-- Function row unchanged stock Gboard: `?123 | shift | globe | wide English
-  spacebar | backspace | enter` (bottom row `?123`/globe/space/enter plus
-  shift/backspace at the bottom letter row's edges, stock positions).
+- Function row (v2/v3 Halmak bottom row): `?123 | shift | globe | wide
+  English spacebar | backspace | enter` — shift/backspace moved down from
+  the stock letter-row edges into the bottom row (decision 7); stock
+  QWERTY keeps its stock positions.
 - Screenshot long-press hints (FUTO, reference only): top row numbers 1-9;
   home row `@ # $ % & - + ( )`; bottom row `* " ' : ; ! ?`. **v1 decision:**
   symbols page stays stock, long-press popups stay stock Gboard English
@@ -127,7 +138,7 @@ bottom-row id `0x7f0e04ef → 0x7f0e04f2`, which is exactly the bottom-row
 layout id found in this decode — the pinned build's ids line up with the
 precedent's table.
 
-## 5. Adaptation decisions (v1)
+## 5. Adaptation decisions (v1–v3)
 
 All decisions below are implemented in `patches/` and mirrored by comments
 in the bundled XML. Mechanism follows the twelvehouse bundled-XML
@@ -148,17 +159,16 @@ wins — RESEARCH/PLAN F-18).
    (`halmak_key_asterisk`, id added to `res/values/ids.xml` by the patch,
    twelvehouse-flick `addIds()` pattern) with `press_data="*"` /
    `press_label="*"` in every state. No long-press popup in v1.
-4. **Geometry 9-9-9:** new body `halmak_body.xml` mirrors stock body
-   `0x7f0e03a5` (same root/container styles, same shared bottom-row and
-   stub includes by placeholder id) with new letters rows
-   `halmak_letters_rows.xml`: `D01-D09`, `C01-C09`, then
-   `key_pos_shift` (150) + `B01-B09` + `key_pos_del` (150). Position ids
-   are the stock phone ids, so stock shift/backspace function mappings
-   keep working. Stock extra positions (`D10/D11/D12`, `C10/C11`) have no
-   views in the new body; stock mappings to them are ignored. Row-3
-   letters are slightly narrower than rows 1-2 because shift/backspace
-   keep stock weight 150 each (documented tradeoff; aligning all rows
-   would require dropping shift/backspace, which v1 does not do).
+4. **Geometry 9-9-9 + v2 bottom row:** new body `halmak_body.xml` mirrors
+   stock body `0x7f0e03a5` (same root/container styles, same stub include
+   by placeholder id) with new letters rows `halmak_letters_rows.xml`:
+   `D01-D09`, `C01-C09`, `B01-B09` — all three rows letters-only, full
+   width, equal weights. Stock extra positions (`D10/D11/D12`, `C10/C11`)
+   have no views in the new body; stock mappings to them are ignored.
+   **v2 (2026-12-11):** Shift and Backspace moved **down** into the bottom
+   function row, as in the user's FUTO screenshot (decision 7 below).
+   v1 kept them at row-3 edges (`key_pos_shift`/`key_pos_del`, weight 150,
+   letters-row style `0x7f1506bd`); v2 supersedes that layout.
 5. **Punctuation/long-press/symbols (v1):** symbols page stays stock;
    number row stays stock (separate body layout); long-press popups stay
    stock English behaviour *for the letter at that position* because the
@@ -171,11 +181,97 @@ wins — RESEARCH/PLAN F-18).
    long-press, as stock).
 6. **Scope:** English variants list from the twelvehouse precedent
    (`en|en-US|en-GB|…|en-SG`) on phone-normal mode only. Split keyboard
-   and tablet bodies keep stock layouts in v1. The `else_if` body
-   selection is inserted before the stock terminal `<else>` in
-   `xml 0x7f1707ec`, and the softkeys+mapping `if` is appended last in
-   that file's body view — both verified in the test-applied APK
-   (section 7).
+   and tablet bodies keep stock layouts. Since v3 the `else_if` body
+   selection + softkeys/mapping append live in the **Colemak** phone def
+   `xml 0x7f17073e` (decision 8); the QWERTY def `xml 0x7f1707ec` is
+   untouched — both verified in the test-applied APK (section 7).
+7. **v2 bottom row (`halmak_bottom_row.xml`, from pinned stock `0x7f0e04f2`):**
+   visible order `?123 | Shift | globe | wide spacebar | Backspace | Enter`
+   (`key_pos_switch_to_symbol`, `key_pos_shift`,
+   `key_pos_switch_to_next_language`, `key_pos_space`, `key_pos_del`,
+   `key_pos_ime_action` — each id exactly once). Same
+   `ExpandedChildLinearLayout` root (weightSum 1000, style `0x7f1501ef`,
+   expanded-child attr naming `key_pos_space`), same stock styles/globe
+   attr. Hidden stock placeholders keep stock slots/semantics: `A02`
+   (100, emoji/emoticon slot left of globe), `A06`/`A08` (100 each,
+   punctuation slots right of spacebar) — all start `gone` as stock;
+   stock state mappings show them (emoji available, text punctuation,
+   URI/email variants), narrowing the expanded spacebar as stock does.
+   Weights: `?123` 125, Shift 125, `A02` 100, globe 125, space 375
+   (expanded), `A06` 100, `A08` 100, Backspace 125, Enter 125. With globe
+   visible the visible weights sum to 1000 → space at 375 = 3× a side
+   key; single-language (globe gone) the leftover 125 goes to space
+   (effective 500 = 4×) — stock `ExpandedChildLinearLayout` leftover
+   semantics, preserved deliberately (documented compromise: exact
+   space ratio is state-dependent; verify visually on device).
+   **Why moving the ids is safe:** stock mappings bind shift/backspace by
+   view id (`key_pos_shift`/`key_pos_del`), not by layout position, so
+   relocating the views changes only geometry. Style evidence (decoded
+   `styles.xml`): letters-row function style `0x7f1506bd` is
+   `.keytop.dark` with no `.for-bottom-key`; all stock bottom-row keys
+   descend from `0x7f1506dc` (`.keytop.for-bottom-key`) with dark variant
+   `0x7f1506dd`. Shift/Backspace in the bottom row therefore use
+   `0x7f1506dd` (bottom-row family, non-pill like stock shift/backspace),
+   not `0x7f1506bd` — see the XML comment in `halmak_bottom_row.xml`.
+   **Test points (on device):** bottom-left Shift toggles caps (one tap
+   + double-tap caps-lock if stock provides it there), bottom-right
+   Backspace deletes/repeats/long-presses, space is the wide centre key,
+   globe switches language when shown, `?123` opens symbols, Enter acts.
+8. **v3 selectable layout (Colemak slot):** Halmak is now a **new
+   selectable layout** instead of replacing QWERTY. Evidence from the
+   pinned decode (2026-12-11): en-US's ime def `0x7f170158` includes
+   per-variant templates (`variant="qwerty"` merge `0x7f1707eb`,
+   `"colemak"` merge `0x7f17073d`, `"dvorak"` merge `0x7f170747`, …);
+   each variant has a full phone-normal prime def (Colemak phone:
+   `0x7f17073e` — body `0x7f0e02c5`, softkeys `0x7f170f94`, mapping
+   `0x7f170aa9`; QWERTY phone: `0x7f1707ec`); the dex contains the
+   subtype string `ENGLISH_US_COLEMAK`; array `0x7f030021`
+   (`res/values/arrays.xml:2149`) pairs layout ids to display strings
+   (`colemak`→`0x7f141464` "Colemak", `dvorak`→`0x7f141480`). So
+   Colemak/Dvorak are on-screen selectable layouts for en-US in this
+   build, selected by variant — not physical-keyboard-only (the
+   separate `enable_pk_simulator` branch is the PK path). v3 therefore:
+   (a) **removes** the v1/v2 English `else_if` + mapping append from the
+   QWERTY def `0x7f1707ec` (QWERTY stock, untouched — decode-verified:
+   no `halmak` string in patched `xml_0x7f1707ec`, stock body/mapping
+   intact); (b) inserts the same English `else_if` (→ `halmak_body`)
+   before the terminal `<else>` in the **Colemak** phone def
+   `0x7f17073e`, and appends the English softkeys+mapping `if` last in
+   that file's body view — scoped exactly where stock scopes its
+   Colemak mapping, so QWERTY cannot be contaminated; (c) renames the
+   slot's display string `0x7f141464` "Colemak" → "Halmak" (single
+   default-values occurrence; patcher 2.8.2 values files are virtual —
+   `elements("string")`/`resourceFile` fail, `resourceOrNull`+append/set
+   `text` is the upstream branding pattern). **Trade-off:** the clone's
+   Colemak slot is consumed by Halmak (stock app keeps real Colemak).
+   Selection on device: Languages > English (US) > Layouts > Halmak;
+   QWERTY remains the default/selectable stock layout.
+9. **Dynamic key hit-target resizing (touch decoding) — statically
+   compatible, device verification required.** Why Halmak's changed
+   geometry should still decode touches correctly: every Halmak letter
+   key is a stock `SoftKeyView` (stock style `0x7f1506d4`) with a stock
+   position id (`D01-D09`/`C01-C09`/`B01-B09`) mapped to the stock
+   English softkey id of that letter, so Gboard's touch decoding —
+   view bounds plus key id, including its invisible boundary resizing
+   between neighbouring keys (Dynamic Key Hit-Target Resizing) — sees
+   the correct letters at the correct positions regardless of where the
+   key sits. Stock code also tolerates variable key counts (many stock
+   layouts lack `D10`; key counts per layout range widely), so the
+   missing `D10`/`C10` views and dropped invisible spacers do not break
+   iteration. The stock `C01`/`C09` host-frame/style variant affects
+   visuals/anchoring only — the touch rectangle is the outer view's
+   weight slot in both the stock and Halmak designs. **Residual risks,
+   stated plainly:** (a) the ML touch decoder's priors are calibrated to
+   stock QWERTY positions, so its boundary-shift/correction behaviour
+   may be miscalibrated for Halmak geometry — near-miss taps may decode
+   to a neighbour more (or less) often than on stock QWERTY, and
+   corrections may differ; (b) our `C01`/`C09` omit the stock `@id/host`
+   frame, which could affect long-press popup or label anchoring at
+   runtime. Conclusion: **statically compatible; device verification
+   required** — see the near-miss and popup-anchor steps in
+   `PHONE-INSTALL.md` (first-run test). Record pass only if decoding,
+   corrections and popups behave comparably to QWERTY with no crash or
+   misplaced popup; otherwise report as a known limitation.
 
 ### Position-by-position vs stock English
 
@@ -190,7 +286,7 @@ wins — RESEARCH/PLAN F-18).
 | D07 | u | u |
 | D08 | i | d |
 | D09 | o | j |
-| D10 | p | — (no view in v1 body) |
+| D10 | p | — (no view in Halmak body) |
 | C01 | a | s |
 | C02 | s | h |
 | C03 | d | n |
@@ -201,7 +297,7 @@ wins — RESEARCH/PLAN F-18).
 | C08 | k | o |
 | C09 | l | i |
 | C10/C11 | (no phone view) | — |
-| shift | shift | shift (unchanged) |
+| shift | shift (row-3 left edge) | shift (bottom row, after `?123`) |
 | B01 | z | f |
 | B02 | x | m |
 | B03 | c | v |
@@ -211,7 +307,7 @@ wins — RESEARCH/PLAN F-18).
 | B07 | m | x |
 | B08 | (no phone view) | k |
 | B09 | (no phone view) | y |
-| del | backspace | backspace (unchanged) |
+| del | backspace (row-3 right edge) | backspace (bottom row, after space) |
 
 Mapping-table summary: rows emit `wlrbzqudj` / `shnt*aeoi` /
 `fmvcgpxky` — 26 letters, each exactly once, plus `*` at `C05`
@@ -232,6 +328,11 @@ cd patches && ../gradlew buildAndroid
 → BUILD SUCCESSFUL, exit 0 (40s, OpenJDK 25.0.5, Gradle 9.9.3 wrapper)
 → patches/build/libs/patches-1.0.0.mpp (62K)
 ```
+
+v2: bundle version bumped in `gradle.properties` (`1.0.0` → `1.0.1`);
+`./gradlew buildAndroid` at repo root → exit 0 →
+`patches/build/libs/patches-1.0.1.mpp` (64K), copied to the scratch
+release dir. Repo build outputs removed afterwards as before.
 
 First attempt (repo root, `./gradlew buildAndroid`, exit 1) failed only on
 `SDK location not found`: the template's optional Android *extension*
@@ -265,16 +366,46 @@ Verification of `patched.apk` (scratch decode with apktool **3.0.3** —
 apktool 2.10.0 fails on Morphe-written resources with "empty string is not
 allowed for ignorable whitespace", a decoder quirk, not a patch failure;
 3.0.3 decodes clean):
-- `res/layout/halmak_body.xml` + `halmak_letters_rows.xml` present with
+- v1: `halmak_body.xml` + `halmak_letters_rows.xml` present with
   `D01-D09`, `C01-C09`, `key_pos_shift`, `B01-B09`, `key_pos_del`; bottom
-  row include resolves to the stock shared layout.
+  row include resolved to the stock shared layout. (Superseded by v2.)
+- v2 (2026-12-11): re-applied Halmak 1.0.1 + official "Clone app" rename
+  (`packageName=com.google.android.inputmethod.latin.halmak`) to the
+  re-verified stock APK in scratch → exit 0, both patches "Applied".
+  Decode of the result verifies: letters rows `D01-D09`, `C01-C09`,
+  `B01-B09` with **no** `key_pos_shift`/`key_pos_del` in row 3;
+  `halmak_bottom_row.xml` ids in order `key_pos_switch_to_symbol`,
+  `key_pos_shift`, `A02`, `key_pos_switch_to_next_language`,
+  `key_pos_space`, `A06`, `A08`, `key_pos_del`, `key_pos_ime_action`
+  (each once; visible order `?123`, Shift, globe, space, Backspace,
+  Enter); `halmak_key_mapping.xml` unchanged (5 blocks × 27 mappings,
+  `*` at `C05` in all blocks); English `else_if` before the stock
+  `<else>`; manifest package renamed; versionName pinned. Final APK:
+  80,337,867 bytes, SHA-256
+  `d737c533f67c24ae5b9b24b884579faf2446349d9158cd5e43b9d31e95bb1caa`
+  (scratch release dir; copy at repo root `patched-halmak.apk`,
+  gitignored, identical hash).
+- v3 (2026-12-11, Route A): Halmak 1.0.2 selectability rebuild — same
+  scratch apply flow (Halmak + Clone rename, exit 0). Decode verifies:
+  QWERTY def `xml_0x7f1707ec` byte-for-byte stock in structure (no
+  halmak, stock `layout_0x7f0e03a5` + `xml_0x7f170e30`); Colemak def
+  `xml_0x7f17073e` English `else_if` → `@layout/halmak_body` before
+  stock `layout_0x7f0e02c5`, English softkeys+mapping appended last;
+  string `0x7f141464` = "Halmak" (no "Colemak" left in default values);
+  v2 letters/bottom/key-mapping unchanged; package renamed,
+  versionName pinned. Final APK: 80,337,867 bytes, SHA-256
+  `ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46`
+  (repo-root `patched-halmak.apk` copy, gitignored, identical hash;
+  supersedes the v2 hash above).
 - `res/xml/halmak_softkeys.xml`: `halmak_key_asterisk`, `press_data="*"`.
 - `res/xml/halmak_key_mapping.xml`: all five state blocks present;
   default block starts `D01←w, D02←l, D03←r, D04←b, D05←z, D06←q, D07←u,
   D08←d, D09←j, C05←*` (softkey ids expand to the stock English ids).
-- Selector `xml_0x7f1707ec`: halmak `<else_if language="en|en-US|…">`
-  inserted before the stock `<else>` body; English `<if>` with
-  `halmak_softkeys` + `halmak_key_mapping` appended last in the body view.
+- Selector (v3 current): Colemak def `xml_0x7f17073e` halmak
+  `<else_if language="en|en-US|…">` inserted before the stock `<else>`
+  body; English `<if>` with `halmak_softkeys` + `halmak_key_mapping`
+  appended last in the Colemak body view; QWERTY def `xml_0x7f1707ec`
+  untouched (v1/v2 selected Halmak there — superseded, decision 8).
 
 This proves resource presence/correctness in the patched APK only. It is
 **not** on-device evidence: runtime rendering, defcache behaviour,
