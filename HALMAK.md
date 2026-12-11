@@ -315,6 +315,76 @@ Mapping-table summary: rows emit `wlrbzqudj` / `shnt*aeoi` /
 was generated from the extracted `0x7f170fd2` softkey inventory and
 re-verified in the patched APK decode (section 7).
 
+## 5b. Customizer (v4, patch-time layout options)
+
+Since v4 the layout is **typed, not hard-coded**: four string patch
+options generate the key mapping at patch time. Fixed geometry stays
+9/9/9 (variable row lengths are future work); the custom layout always
+occupies the Colemak slot (Dvorak slot untouched, QWERTY untouched).
+
+| Option | Default | Meaning |
+|---|---|---|
+| `topRow` | `wlrbzqudj` | Top row, 9 chars |
+| `homeRow` | `shnt*aeoi` | Home row, 9 chars (`*` anywhere, once total) |
+| `bottomRow` | `fmvcgpxky` | Bottom letter row, 9 chars |
+| `layoutName` | `Halmak` | Name in Languages > English (US) > Layouts (≤24 chars) |
+
+**Validation** (runs first in `execute`, before any file is written;
+failures abort the patch naming the row and character): spaces are
+removed; each row must then be exactly 9 chars from `[a-zA-Z*]`
+(case-insensitive, normalized lowercase); `*` exactly once across all
+rows; letters a-z each at most once — with 27 slots and one `*` that
+forces a full alphabet permutation (missing/duplicated letters are
+reported); `layoutName` non-empty, ≤24 chars, no control/newline chars.
+
+**Generation:** `halmak_key_mapping.xml` is generated in Kotlin from
+the validated rows (the bundled file was deleted in v4; git history
+preserves it) — same 5 state blocks in the same order (default,
+`SHIFT,CAPS`, `CAPS+SHIFT`, email, URI), 27 mappings each in
+`D01-D09/C01-C09/B01-B09` order. Letter→softkey ids are the pinned
+build's stock English softkey ids (52 entries embedded in
+`HalmakPatch.kt`, extracted 2026-12-11 from en-US softkeys
+`xml 0x7f170fd2` in the decoded 18.6.3 APK, cross-checked against the
+stock QWERTY mapping). Scheme (one consistent choice): generated text
+carries `{{0x…}}` reference placeholders like the bundled XML files and
+is expanded via `ResourceIds`, then written with
+`resourceFile(..., copy = false)` — the same write mechanism as
+`BundledResources.kt`. `layoutName` drives the display-string rename
+(string `0x7f141464`, decision 8).
+
+**DSL evidence (opened 2026-12-11):** declaration syntax
+`stringOption(key, default, values, title, description, required,
+validator)` verified in the installed patcher 2.8.2 jar
+(`app.morphe.patcher.patch.OptionKt`, gradle cache) and the template's
+`PatchListGenerator` serializes option metadata (verified: all four
+options appear in `list-patches --with-options` output with defaults).
+CLI syntax `-Okey=value`, tied to the bundle whose `-p` it follows:
+Morphe Desktop documentation
+<https://github.com/MorpheApp/morphe-desktop/blob/main/docs/documentation.md>
+("`-O`, `--options` … e.g. `-Okey=value`"; name-based flags apply to
+the bundle they follow). In the Morphe app the same options render as
+text fields in the patch-selection options editor (same docs page, GUI
+section). **Honest scope note:** literal YAML/XML *file* import is NOT
+implemented — the three row text options ARE the rows-as-text
+equivalent (type rows as text at patch time). Geometry is fixed
+9/9/9 in v4.
+
+**Worked example (CLI):**
+
+```
+java -jar morphe-desktop.jar patch <stock-18.6.3.apk> \
+  -p patches-1.0.3.mpp -OtopRow=abcdefghi -OhomeRow=jklmnopqr \
+  -ObottomRow=stuvwxyz* -OlayoutName=TestLayout \
+  -e "Halmak layout (English board)" -o patched.apk
+```
+
+Verified 2026-12-11 in scratch: default-options output's mapping is
+identical to the v3 bundled mapping (normalized per-state
+key_id/view_id sequences equal); the example above decodes to exactly
+those letters at every position/state with display string
+`TestLayout`; a duplicate-letter input fails patch execution with the
+validation message and no APK output.
+
 ## 6. Build
 
 Template: MorpheApp/morphe-patches-template opened 2026-12-11
@@ -397,6 +467,14 @@ allowed for ignorable whitespace", a decoder quirk, not a patch failure;
   `ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46`
   (repo-root `patched-halmak.apk` copy, gitignored, identical hash;
   supersedes the v2 hash above).
+- v4 (2026-12-11, customizer): default-options rebuild (bundle 1.0.3)
+  decodes with a generated key mapping **identical** to the v3 bundled
+  mapping (normalized per-state sequences equal), display string
+  "Halmak", QWERTY untouched, v2 bottom row intact. Final default APK:
+  80,337,867 bytes, SHA-256
+  `e259bff42e433f82a53a249bdaaf9b5cba21489230709705e581a04bcf90a4e8`
+  (changes from the v3 hash — generated code/resources differ; layout
+  behaviour identical by the equality proof above).
 - `res/xml/halmak_softkeys.xml`: `halmak_key_asterisk`, `press_data="*"`.
 - `res/xml/halmak_key_mapping.xml`: all five state blocks present;
   default block starts `D01←w, D02←l, D03←r, D04←b, D05←z, D06←q, D07←u,

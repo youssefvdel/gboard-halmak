@@ -1,7 +1,7 @@
 task: "task-mxijivhq-6548e36b"
 reviewer: "judge"
 target: "work"
-round: 5
+round: 7
 verdict: "pass"
 history:
   - "round 1: fail — FIND-1 HALMAK.md:216 sht*aeoi missing n (XML/build/test-apply/pinned evidence all passed)"
@@ -9,6 +9,8 @@ history:
   - "round 3 (phone-ready v1): pass — renamed clone APK bae5531c... + PHONE-INSTALL.md verified, findings []"
   - "round 4 (v2+v3 delta + hit-target static audit): fail (docs only) — construction/build/decode/APK all pass; FIND-2 stale HALMAK QWERTY-replacement claims, FIND-3 hit-target docs/test missing. Hit-target conclusion COMPATIBLE-WITH-RISK."
   - "round 5 (docs-only repair): pass — FIND-2 and FIND-3 resolved in HALMAK.md+PHONE-INSTALL.md only, findings [] below; round-4 construction evidence stands unre-run."
+  - "round 6 (v4 customizer delta): fail (docs only, FIND-4) — build 1.0.3 + Tests A/B/C reproduced pass, generated mapping identical (A) / exact custom (B), final APK e259bff4... parity; PHONE-INSTALL alternative path still instructs importing stale patches-1.0.0.mpp."
+  - "round 7 (docs-only FIND-4 repair): pass — PHONE-INSTALL.md:189 now patches-1.0.3.mpp, all current instructions name 1.0.3, remaining 1.0.0/1.0.1 HALMAK mentions are historical v1/v2 records; findings []."
 reasons:
   - "ROUND-5 DOCS PASS: FIND-2 resolved — HALMAK title/status/goal now Colemak-slot truth with QWERTY untouched, decision 6 and s7 selector tail rewritten to Colemak def 0x7f17073e (remaining 0x7f1707ec mentions are untouched/historical/stock-mechanism only); FIND-3 resolved — HALMAK decision 9 + PHONE-INSTALL near-miss step 7/popup-anchor step 8/QWERTY-compare step 10 present with pass-or-known-limitation criteria and NOT-device-tested retained."
   - "V2+V3 CONSTRUCTION PASS: judge ./gradlew buildAndroid exit 0 -> patches-1.0.2.mpp, cleanup rm -rf build patches/build exit 0; root patched-halmak.apk == scratch release copy size 80337867 sha256 ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46, package com.google.android.inputmethod.latin.halmak, versionName 18.6.3.1002251336-release-arm64-v8a."
@@ -94,3 +96,44 @@ round5_docs_only:
     - cmd: "git diff --stat HEAD; git diff --stat HEAD -- patches/ gradle.properties; find *.apk/*.mpp/*.keystore/*.jks; ! grep PRIVATE KEY; shnt counts"
       exit: 0
       result: "collateral: code diffstat identical to round 4 (HalmakPatch 109, body 10, letters 13, ids 13, gradle 2) = v2+v3 delta already judged; docs diff grew only by round-5 repair (HALMAK 197, PHONE 56 lines changed vs HEAD); find only gitignored root patched-halmak.apk; PRIVATE KEY nomatch; shnt*aeoi count 1 each doc, sht*aeoi 0 each; build/patches-build absent"
+v4_customizer:
+  verdict: "fail (docs only, FIND-4)"
+  construction: "PASS — build 1.0.3 exit 0; 52-entry softkey table exact vs inventory; validation-first in execute (lines 153-177); parseRow/validateRows/layoutName rules as claimed; Tests A/B/C reproduced by judge in /tmp/opencode/halmak-work/judge-v4/"
+  checks:
+    - cmd: "./gradlew buildAndroid && cp patches/build/libs/patches-1.0.3.mpp to judge-v4 && rm -rf build patches/build"
+      exit: 0
+      result: "item1: BUILD SUCCESSFUL 1.0.3 (79K mpp copied to judge scratch before cleanup); cleanup exit 0, build dirs absent"
+    - cmd: "python3 parse LOWERCASE/UPPERCASE_SOFTKEY_IDS from HalmakPatch.kt vs en_softkey_inventory.json"
+      exit: 0
+      result: "item1 code audit: 26+26 entries, all 52 ids match inventory exactly, no extras/wrong; defaults L122/130/138/146 = wlrbzqudj/shnt*aeoi/fmvcgpxky/Halmak match HALMAK s5b table; validation L156-162 before ResourceIds.read/addIds/writeBundled/resourceFile L164-177"
+    - cmd: "sha256sum judge-v4/input.apk (stock copy)"
+      exit: 0
+      result: "item2 precondition: 2b1c28cf650894ead8a95224ac15fce246e61cd54d11e2149c2a13fc24b30d84"
+    - cmd: "java -jar judge-v4/morphe-desktop.jar patch input.apk -p patches-1.0.3.mpp -e 'Halmak layout (English board)' -p official/patches-2.5.0.mpp -OpackageName=com.google.android.inputmethod.latin.halmak -e 'Clone app' -o testA.apk --exclusive --keystore=<scratch test.keystore, creds withheld>"
+      exit: 0
+      result: "Test A REPRODUCED exit 0: Applied Halmak + Applied Clone app, output 80337867 B. Decode (apktool3): generated mapping (key_id,view_id) sequences per state IDENTICAL to git HEAD v3 bundled mapping expanded AND to builder decoded-v3 (python comparison True); rows wlrbzqudj/shnt*aeoi/fmvcgpxky lower default/email/URI, upper SHIFT,CAPS+CAPS+SHIFT, * at C05 x5 (135 mappings); string_0x7f141464 == Halmak; QWERTY xml_0x7f1707ec halmak count 0; bottom row 9 ids intact in order"
+    - cmd: "same apply with -OtopRow=abcdefghi -OhomeRow=jklmnopqr -ObottomRow=stuvwxyz* -OlayoutName=TestLayout (syntax verified from judge-run morphe-desktop jar patch --help usage: -p [[-O]... (-e)] groups, -O String=Object)"
+      exit: 0
+      result: "Test B REPRODUCED exit 0: decode rows abcdefghi/jklmnopqr/stuvwxyz* in all 5 states (upper in caps blocks), * at B09 x5, string == TestLayout, QWERTY halmak count 0, bottom intact"
+    - cmd: "apply with -OtopRow=wwbcdefgh only halmak bundle, -o testC.apk"
+      exit: 1
+      result: "Test C REPRODUCED exit 1: ERROR Patching aborted ... Invalid topRow: letter 'w' appears more than once (validateRows HalmakPatch.kt:268); output APK absent (exists False)"
+    - cmd: "sha256sum + stat patched-halmak.apk (repo root) /tmp/opencode/halmak-work/release/patched-halmak.apk"
+      exit: 0
+      result: "item5 parity: both 80337867 B sha256 e259bff42e433f82a53a249bdaaf9b5cba21489230709705e581a04bcf90a4e8; judge TestA.apk sha differs (49c9c0ff..., zip/defcache timestamps) with identical decode content — criterion met per instruction; HALMAK L475 + PHONE L23 hash e259... current"
+    - cmd: "sed HALMAK s5b (318-395) + PHONE custom (170-181, 189); grep list-v4.txt options"
+      exit: 0
+      result: "item6: s5b options/defaults, validation, generation+inventory source, DSL/CLI/app citations (CLI syntax independently verified via local jar --help + A/B/C runs; builder list-v4.txt contains all 4 options incl wlrbzqudj), honest no-YAML-file-import, fixed 9/9/9+Colemak-slot limits — accurate. PHONE custom note present + hash current. EXCEPT alternative path L189 stale patches-1.0.0.mpp -> FIND-4"
+    - cmd: "git status --short; find binaries excl .git; ! grep PRIVATE KEY; ls build patches/build"
+      exit: 0
+      result: "item7 hygiene: M HALMAK.md/PHONE-INSTALL.md/gradle.properties/HalmakPatch.kt + D halmak_key_mapping.xml + this review file only; find only gitignored root patched-halmak.apk; PRIVATE KEY nomatch; build outputs absent after judge cleanup; judge scratch writes only under /tmp/opencode/halmak-work/judge-v4/"
+round7_docs_only:
+  verdict: "pass"
+  summary: "FIND-4 resolved by one-line PHONE-INSTALL.md fix only; round-6 construction/test evidence stands unre-run"
+  checks:
+    - cmd: "grep -n patches-1.0 PHONE-INSTALL.md HALMAK.md; grep -n patches-1.0.0 PHONE-INSTALL.md"
+      exit: 0
+      result: "PHONE grep exit 0 with only 1.0.3 hits: L174 custom-variant fetch patches-1.0.3.mpp, L189 alternative-path import patches-1.0.3.mpp; stale 1.0.0 grep in PHONE exit 1 absent. HALMAK 1.0.3 at L376 CLI example; remaining 1.0.0 (L399 s6 v1 build record, L428 s7 v1 test-apply record) + 1.0.1 (L404 v2 bump note) read as labelled history with v2/v3/v4 bullets following — no current instruction uses them"
+    - cmd: "git status --short; git diff --stat HEAD; find binaries excl .git; ! grep PRIVATE KEY; sht/shnt counts"
+      exit: 0
+      result: "no collateral beyond round-6 judged v4 delta + the L189 fix + this review update; find only gitignored root patched-halmak.apk; PRIVATE KEY nomatch; sht*aeoi 0 in both docs, shnt*aeoi exact (HALMAK 2, PHONE 1); build outputs absent"

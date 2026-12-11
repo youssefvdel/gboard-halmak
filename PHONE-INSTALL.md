@@ -20,7 +20,7 @@ Final APK (scratch release dir on this box,
 `/tmp/opencode/halmak-work/release/patched-halmak.apk`):
 
 - size: 80,337,867 bytes
-- SHA-256: `ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46`
+- SHA-256: `e259bff42e433f82a53a249bdaaf9b5cba21489230709705e581a04bcf90a4e8`
 - **v3 replaces the v2 APK** (same filename): v3 keeps v2's bottom row
   (`?123 | Shift | globe | wide spacebar | Backspace | Enter`) but makes
   Halmak a **separate selectable layout** (in the old Colemak slot,
@@ -163,12 +163,30 @@ Stock Gboard was never modified — nothing to restore.
   crashes over the first 48h as active keyboard (PLAN.md section 3 soak).
   A delayed crash = FAIL row: uninstall clone, back to stock, report it.
 
+## Custom variant (your own rows)
+
+The APK above is the **default Halmak build — unchanged behaviour**
+from v3 (same layout, same signing key; reinstall/update only if you
+want it). Since patch bundle 1.0.3 the layout itself is customizable at
+patch time with four text options (`topRow`, `homeRow`, `bottomRow`,
+`layoutName` — defaults are Halmak). To build your own variant:
+
+1. Build/fetch `patches-1.0.3.mpp` (repo `patches/` subproject,
+   `./gradlew buildAndroid`) — or use the Morphe-app path below.
+2. In Morphe Manager's options editor (or CLI `-OtopRow=…` etc.) type
+   your three 9-character rows and a layout name. Rules and a worked
+   example: HALMAK.md "Customizer" section. Invalid rows fail loudly
+   before anything is written.
+3. Apply + Clone rename exactly as in the alternative path below, then
+   install; pick your named layout under Languages > English (US) >
+   Layouts. QWERTY remains stock either way.
+
 ## Alternative: patch on the phone with Morphe Manager
 
 If you prefer signing by the Morphe app instead of this box's keystore:
 
 1. In Morphe Manager, add this repo's patch source / import
-   `patches-1.0.0.mpp` (in scratch release dir; transfer it like the APK).
+   `patches-1.0.3.mpp` (in scratch release dir; transfer it like the APK).
 2. Also import the official MorpheApp universal bundle
    (`patches-2.5.0.mpp`, release v2.5.0) for its **Clone app** patch.
 3. Select your exact stock Gboard APK (18.6.3.1002251336-release-arm64-v8a),
