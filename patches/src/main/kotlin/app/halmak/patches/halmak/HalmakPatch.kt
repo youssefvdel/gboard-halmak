@@ -65,8 +65,10 @@ import app.morphe.patcher.patch.stringOption
  * visible order ?123 | Shift | globe | wide spacebar | Backspace | Enter,
  * matching the user's FUTO screenshot. Shift/backspace moved down from the
  * letters row into this row (ids `key_pos_shift`/`key_pos_del` unchanged,
- * so stock mappings still bind them); hidden stock placeholders A02/A06/A08
- * keep their stock slots/semantics. The symbols page, the optional number
+ * so stock mappings still bind them); the emoji slot A02 keeps its stock
+ * slot/semantics, while the A06/A08 punctuation slots flanking the spacebar
+ * are removed entirely since v5 (no comma/period/slash/dot keys beside the
+ * spacebar in any state). The symbols page, the optional number
  * row and the dictionary are unchanged.
  *
  * Gboard caches parsed keyboard definitions in its data, so an update of an

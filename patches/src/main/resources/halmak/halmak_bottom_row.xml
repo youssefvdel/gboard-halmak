@@ -6,14 +6,17 @@
      placeholder views. Visible phone-normal order (user's FUTO screenshot):
        ?123 | Shift | globe | wide spacebar | Backspace | Enter
      i.e. switch_to_symbol, key_pos_shift, switch_to_next_language, key_pos_space,
-     key_pos_del, ime_action. Hidden stock placeholders keep their stock slots and
-     semantics (state mappings in stock defs bind them by view id):
+     key_pos_del, ime_action. The one remaining hidden stock placeholder keeps its
+     stock slot and semantics (state mappings bind it by view id):
        A02 (weight 100, style 0x7f1506e0) — emoji/emoticon slot, stock position just
-         left of the globe key (EMOJI_AVAILABLE/EMOTICON_AVAILABLE merges);
-       A06 (100, 0x7f1506e7) / A08 (100, 0x7f1506e0) — punctuation slots right of the
-         spacebar (comma/period-class softkeys in text states, different softkeys in
-         URI/email states). They start visibility=gone exactly as stock; stock softkey
-         bindings show them per state, shrinking the expanded spacebar (stock behaviour).
+         left of the globe key (EMOJI_AVAILABLE/EMOTICON_AVAILABLE merges).
+     Since v5 the stock punctuation slots A06/A08 (comma/period-class in text states,
+     slash/dot-class in URI/email states) are REMOVED entirely (user request:
+     FUTO-style clean bottom row) — not merely hidden, because stock bindings can
+     reveal gone views per state. No comma/period/slash/dot key flanks the spacebar
+     in any input state; that punctuation stays available via the symbols page and
+     long-presses. Stock mappings to A06/A08 now target views absent from this
+     layout and are ignored (mapping-to-absent-view semantics, as in stock defs).
      Shift/Backspace moved down from the letters row (v1 kept them there). Their view
      ids (key_pos_shift/key_pos_del) are unchanged, so stock mappings bind them as
      before. Style choice, from decoded style evidence: stock letters-row function
@@ -23,14 +26,16 @@
      of the ?123/emoji styles). Shift/Del therefore use 0x7f1506dd here: correct
      bottom-row height/background family, non-pill like stock shift/backspace.
      Weights (weightSum 1000; ExpandedChildLinearLayout gives leftover width to the
-     expanded child key_pos_space, as stock/twelvehouse rows rely on):
+     expanded child key_pos_space, as stock/twelvehouse rows rely on — gone views
+     consume no width, and when A-slots appear only the spacebar narrows):
        ?123 125, Shift 125, A02 100 (hidden), globe 125, space 375 (expanded),
-       A06 100 (hidden), A08 100 (hidden), Backspace 125, Enter 125.
-     With globe visible the visible weights sum to exactly 1000, so space renders at
-     375 = 3x a side key. With a single language (globe gone) the leftover 125 goes
-     to space (effective 500 = 4x) — same leftover behaviour as stock. When A02/A06/
-     A08 appear, space narrows, again as stock. Exact visual ratio is thus state-
-     dependent by design (stock semantics preserved); verify on device. -->
+       Backspace 125, Enter 125. Remaining weights and weightSum are unchanged
+     from v4 (the two removed slots were gone in plain states, so they consumed
+     no width there): with globe visible space renders at 375 = 3x a side key;
+     single-language (globe gone) leftover 125 goes to space (effective 500 = 4x).
+     The v5 gain is in punctuation states: where A06/A08 formerly appeared and
+     narrowed the spacebar, it now keeps its full width. Exact visual ratio is
+     thus state-dependent by design (stock semantics preserved); verify on device. -->
 <com.google.android.libraries.inputmethod.widgets.ExpandedChildLinearLayout android:weightSum="1000.0" app:{{name:0x7f0405f2}}="@id/key_pos_space" style="{{0x7f1501ef}}"
   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/key_pos_switch_to_symbol" android:layout_weight="125.0" style="{{0x7f1506de}}" />
@@ -38,8 +43,6 @@
     <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/A02" android:visibility="gone" android:layout_weight="100.0" style="{{0x7f1506e0}}" />
     <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/key_pos_switch_to_next_language" android:visibility="gone" android:layout_weight="125.0" app:{{name:0x7f040390}}="true" style="{{0x7f1506dc}}" />
     <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/key_pos_space" android:visibility="gone" android:layout_weight="375.0" style="{{0x7f1506e9}}" />
-    <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/A06" android:visibility="gone" android:layout_weight="100.0" style="{{0x7f1506e7}}" />
-    <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/A08" android:visibility="gone" android:layout_weight="100.0" style="{{0x7f1506e0}}" />
     <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/key_pos_del" android:layout_weight="125.0" style="{{0x7f1506dd}}" />
     <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/key_pos_ime_action" android:layout_weight="125.0" style="{{0x7f1506e4}}" />
 </com.google.android.libraries.inputmethod.widgets.ExpandedChildLinearLayout>

@@ -20,13 +20,14 @@ Final APK (scratch release dir on this box,
 `/tmp/opencode/halmak-work/release/patched-halmak.apk`):
 
 - size: 80,337,867 bytes
-- SHA-256: `e259bff42e433f82a53a249bdaaf9b5cba21489230709705e581a04bcf90a4e8`
-- **v3 replaces the v2 APK** (same filename): v3 keeps v2's bottom row
-  (`?123 | Shift | globe | wide spacebar | Backspace | Enter`) but makes
-  Halmak a **separate selectable layout** (in the old Colemak slot,
-  renamed "Halmak") — English (US) **QWERTY is stock again** inside the
-  clone. If you installed v1/v2, install this over it (same signing key)
-  or uninstall first, then pick the Halmak layout as below.
+- SHA-256: `b817646f9734a73ae2c383ff9dc8ceadaffe5efcfb98d5864c57e4a4319e630d`
+- **v5 is current** (same filename; replaces v3/v4 APKs — install over
+  them, same signing key, or uninstall first): v3's selectable Halmak
+  layout (old Colemak slot, renamed "Halmak"; English (US) **QWERTY
+  stock again** inside the clone) with v2's bottom row
+  (`?123 | Shift | globe | wide spacebar | Backspace | Enter`), and
+  since v5 **no `/` or `.` keys beside the spacebar** (removed slots;
+  use ?123 symbols / long-presses). Then pick the Halmak layout as below.
 - manifest package (verified by decode): `com.google.android.inputmethod.latin.halmak`
 - signed with the scratch throwaway keystore (alias recorded in scratch
   release README only — never in this repo)
@@ -114,6 +115,12 @@ Final APK (scratch release dir on this box,
    globe switches language when present, Enter inserts a newline /
    confirms. Spacebar should read ~3× a side key (up to ~4× with one
    language — stock expansion behaviour, see HALMAK.md decision 7).
+   **No `/` or `.` key beside the spacebar** — check in normal text
+   **and** in a URI/email field (browser address bar, mail app):
+   Backspace must sit directly right of the spacebar in both, and the
+   spacebar keeps its full width. Type `.` and `/` via `?123` symbols
+   (and via long-press where stock offers it) to confirm punctuation
+   still works.
 6. Long-press `a`: stock accented popup (`à á â…`). Voice input: mic in
    the suggestion strip works.
 7. **Near-miss / hit-target test** (Dynamic Key Hit-Target Resizing —

@@ -1,7 +1,7 @@
 task: "task-mxijivhq-6548e36b"
 reviewer: "judge"
 target: "work"
-round: 7
+round: 8
 verdict: "pass"
 history:
   - "round 1: fail — FIND-1 HALMAK.md:216 sht*aeoi missing n (XML/build/test-apply/pinned evidence all passed)"
@@ -11,6 +11,7 @@ history:
   - "round 5 (docs-only repair): pass — FIND-2 and FIND-3 resolved in HALMAK.md+PHONE-INSTALL.md only, findings [] below; round-4 construction evidence stands unre-run."
   - "round 6 (v4 customizer delta): fail (docs only, FIND-4) — build 1.0.3 + Tests A/B/C reproduced pass, generated mapping identical (A) / exact custom (B), final APK e259bff4... parity; PHONE-INSTALL alternative path still instructs importing stale patches-1.0.0.mpp."
   - "round 7 (docs-only FIND-4 repair): pass — PHONE-INSTALL.md:189 now patches-1.0.3.mpp, all current instructions name 1.0.3, remaining 1.0.0/1.0.1 HALMAK mentions are historical v1/v2 records; findings []."
+  - "round 8 (v5 A06/A08 removal): pass — build 1.0.4, judge own apply+decode reproduced, width reasoning CONFIRMED (twelvehouse upstream ExpandedChild comment + arithmetic), final APK b817646f...630d parity; findings []."
 reasons:
   - "ROUND-5 DOCS PASS: FIND-2 resolved — HALMAK title/status/goal now Colemak-slot truth with QWERTY untouched, decision 6 and s7 selector tail rewritten to Colemak def 0x7f17073e (remaining 0x7f1707ec mentions are untouched/historical/stock-mechanism only); FIND-3 resolved — HALMAK decision 9 + PHONE-INSTALL near-miss step 7/popup-anchor step 8/QWERTY-compare step 10 present with pass-or-known-limitation criteria and NOT-device-tested retained."
   - "V2+V3 CONSTRUCTION PASS: judge ./gradlew buildAndroid exit 0 -> patches-1.0.2.mpp, cleanup rm -rf build patches/build exit 0; root patched-halmak.apk == scratch release copy size 80337867 sha256 ec941f21d174c2fd6a2c94302e6eeb9092eeaba27c98f4256e35b62b4d03ad46, package com.google.android.inputmethod.latin.halmak, versionName 18.6.3.1002251336-release-arm64-v8a."
@@ -137,3 +138,29 @@ round7_docs_only:
     - cmd: "git status --short; git diff --stat HEAD; find binaries excl .git; ! grep PRIVATE KEY; sht/shnt counts"
       exit: 0
       result: "no collateral beyond round-6 judged v4 delta + the L189 fix + this review update; find only gitignored root patched-halmak.apk; PRIVATE KEY nomatch; sht*aeoi 0 in both docs, shnt*aeoi exact (HALMAK 2, PHONE 1); build outputs absent"
+v5_delta:
+  verdict: "pass"
+  summary: "A06/A08 SoftKeyViews removed; other 7 bottom views/weights/styles/weightSum unchanged; width reasoning confirmed; judge own apply+decode in judge-v5 reproduced builder decoded-v5"
+  width_reasoning_verdict: "CONFIRMED (not merely builder assertion): twelvehouse upstream letters_bottom_row.xml comment states fixed-width keys keep size and only space narrows when A02/A08 appear (space takes the rest, ExpandedChildLinearLayout weightSum 1000); Android gone views consume no layout width; arithmetic: plain visible fixed sum excl space = 625 (globe on) -> space 375, globe gone -> 500, identical with/without gone A06/A08; gain only in punctuation states. Docs present this as model with verify-on-device notes (HALMAK decision 7, PHONE step 5) — no overclaim."
+  checks:
+    - cmd: "./gradlew buildAndroid; cp patches-1.0.4.mpp to judge-v5; rm -rf build patches/build"
+      exit: 0
+      result: "item1: BUILD SUCCESSFUL 1.0.4 exit 0; cleanup exit 0, build dirs absent"
+    - cmd: "python3 parse repo halmak_bottom_row.xml SoftKeyView ids/weights/styles + grep @id/A06/@id/A08 elements"
+      exit: 0
+      result: "item2: ids exactly [key_pos_switch_to_symbol 125/6de, key_pos_shift 125/6dd, A02 100/6e0 gone, key_pos_switch_to_next_language 125/6dc, key_pos_space 375/6e9, key_pos_del 125/6dd, key_pos_ime_action 125/6e4] each once, weightSum 1000; A06/A08 SoftKeyView elements absent (comment removal mentions lines 13/18/36 only)"
+    - cmd: "grep ExpandedChild semantics: twelvehouse letters_bottom_row.xml comment; stock decoded layout_0x7f0e04f2 weights; HALMAK decision 7 ratio paragraph"
+      exit: 0
+      result: "item3 CONFIRMED: twelvehouse comment 'space key takes the rest... only the space key gets narrower when Gboard adds A02/A08 (such as / and . in URL fields)'; stock 04f2 ExpandedChild weightSum 1000 expanded-child=key_pos_space with A06/A08 gone-weight100 in plain layout; HALMAK/XML present 375/500 model + verify-on-device, gain scoped to punctuation states"
+    - cmd: "judge own apply (judge-v5, stock sha256 2b1c28cf...0d84) defaults+Clone rename exit 0; apktool3 decode; compare decoded-judge vs builder decoded-v5"
+      exit: 0
+      result: "item4: bottom ids equal builder [switch_to_symbol,shift,A02,next_language,space,del,ime_action], A06/A08 absent; letters rows byte-identical to builder v5; mapping sequences equal builder (135, wlrbzqudj/shnt*aeoi/fmvcgpxky x5 states, *x5 C05); Colemak halmak_body present, QWERTY 7ec halmak count 0; string Halmak; package .halmak; versionName pinned. Judge APK hash differs by timestamps (2e467856...) — decode equality is criterion"
+    - cmd: "grep @id/A06/@id/A08 bindings in stock decoded res/xml (URI/email + text states); census stock ExpandedChild layouts"
+      exit: 0
+      result: "item5: stock binds A06 in INPUT_TYPE_URI,INPUT_TYPE_EMAIL_ADDRESS (e.g. xml_0x7f170c07 merges) and text SHIFT/CAPS states (xml_0x7f170a34) — absence removes those punctuation keys beside space as documented (symbols/long-press remain). No stock ExpandedChild bottom row without A06/A08 exists (3/3 have them), so tolerance evidence is the broader absent-view mechanism already relied on since v1 (D10/C10 mappings ignored) + PHONE URI/email on-device test; residual runtime risk noted, no static crash-implying required view found"
+    - cmd: "grep v5/A06/b817646f in docs; sed HALMAK decision7 + s7 v5 bullet + PHONE L19-35/L110-125"
+      exit: 0
+      result: "item6: HALMAK decision 7 v5 removal+tradeoff+width model accurate, s7 v5 bullet accurate (hash b817646f...630d), v2-bullet A06/A08 ids are labelled v2 history; PHONE hash b817646f current, no-slash/dot test in normal text AND URI/email field with symbols/long-press punctuation check, normal/URI/email wording consistent; no stale A06/A08-kept claim in current text"
+    - cmd: "sha256sum repo-root patched-halmak.apk + scratch release copy; git status; find binaries; ! grep PRIVATE KEY"
+      exit: 0
+      result: "item7 parity: both 80337867 b817646f9734a73ae2c383ff9dc8ceadaffe5efcfb98d5864c57e4a4319e630d; status only intended v5 files (M HALMAK/PHONE/gradle.properties/HalmakPatch.kt-comment/halmak_bottom_row.xml) + this review; find only gitignored root APK; PRIVATE KEY nomatch; sht*aeoi 0 both docs"

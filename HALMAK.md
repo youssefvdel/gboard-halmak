@@ -192,18 +192,28 @@ wins — RESEARCH/PLAN F-18).
    `key_pos_ime_action` — each id exactly once). Same
    `ExpandedChildLinearLayout` root (weightSum 1000, style `0x7f1501ef`,
    expanded-child attr naming `key_pos_space`), same stock styles/globe
-   attr. Hidden stock placeholders keep stock slots/semantics: `A02`
-   (100, emoji/emoticon slot left of globe), `A06`/`A08` (100 each,
-   punctuation slots right of spacebar) — all start `gone` as stock;
-   stock state mappings show them (emoji available, text punctuation,
-   URI/email variants), narrowing the expanded spacebar as stock does.
-   Weights: `?123` 125, Shift 125, `A02` 100, globe 125, space 375
-   (expanded), `A06` 100, `A08` 100, Backspace 125, Enter 125. With globe
-   visible the visible weights sum to 1000 → space at 375 = 3× a side
-   key; single-language (globe gone) the leftover 125 goes to space
-   (effective 500 = 4×) — stock `ExpandedChildLinearLayout` leftover
-   semantics, preserved deliberately (documented compromise: exact
-   space ratio is state-dependent; verify visually on device).
+   attr. The emoji placeholder keeps its stock slot/semantics: `A02`
+   (100, emoji/emoticon slot left of globe, starts `gone` as stock;
+   state mappings show it when emoji is available). **v5 (2026-12-11):**
+   the stock punctuation slots `A06`/`A08` (comma/period-class in text
+   states, slash/dot-class in URI/email states) are **removed entirely**
+   at the user's request — FUTO-style clean bottom row, no `/` or `.`
+   keys flanking the spacebar in any input state; punctuation remains
+   available via the symbols page and long-presses. Trade-off recorded
+   plainly: no comma/period/slash/@ shortcuts beside the spacebar in
+   text, URI or email fields.
+   Weights (unchanged from v4, weightSum 1000): `?123` 125, Shift 125,
+   `A02` 100, globe 125, space 375 (expanded), Backspace 125, Enter 125.
+   Ratio reasoning, verified against ExpandedChild semantics (gone views
+   consume no width; the expanded child takes the leftover, narrowing
+   only when A-slots appear — twelvehouse upstream comment + v2 decode
+   comments): with globe visible space renders at 375 = 3× a side key;
+   single-language (globe gone) leftover 125 goes to space (effective
+   500 = 4×). Removing the *gone* A06/A08 therefore does not change
+   plain-state widths (375/500, not 575/700 — hidden slots never held
+   width); the v5 gain is in states where those slots formerly appeared
+   and narrowed the spacebar: it now keeps full width. Exact ratio
+   remains state-dependent (globe/A02 visibility); verify on device.
    **Why moving the ids is safe:** stock mappings bind shift/backspace by
    view id (`key_pos_shift`/`key_pos_del`), not by layout position, so
    relocating the views changes only geometry. Style evidence (decoded
@@ -475,6 +485,17 @@ allowed for ignorable whitespace", a decoder quirk, not a patch failure;
   `e259bff42e433f82a53a249bdaaf9b5cba21489230709705e581a04bcf90a4e8`
   (changes from the v3 hash — generated code/resources differ; layout
   behaviour identical by the equality proof above).
+- v5 (2026-12-11): A06/A08 punctuation slots removed from
+  `halmak_bottom_row.xml` (bundle 1.0.4, defaults only; customizer
+  untouched). Scratch apply + Clone rename exit 0; decode verifies
+  bottom ids exactly `[switch_to_symbol, key_pos_shift, A02,
+  switch_to_next_language, key_pos_space, key_pos_del, ime_action]`
+  (A06/A08 absent), letters rows and generated default mapping
+  unchanged (26 letters + `*`, `shnt*aeoi` home row), Colemak selector
+  intact, QWERTY halmak-free, string "Halmak", package renamed,
+  versionName pinned. Final APK: 80,337,867 bytes, SHA-256
+  `b817646f9734a73ae2c383ff9dc8ceadaffe5efcfb98d5864c57e4a4319e630d`
+  (supersedes the v4 hash above).
 - `res/xml/halmak_softkeys.xml`: `halmak_key_asterisk`, `press_data="*"`.
 - `res/xml/halmak_key_mapping.xml`: all five state blocks present;
   default block starts `D01←w, D02←l, D03←r, D04←b, D05←z, D06←q, D07←u,
