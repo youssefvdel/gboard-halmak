@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Halmak letters rows for Gboard 18.6.3.1002251336-release-arm64-v8a (reference ids).
+     Mirrors the stock three-row letters layout (0x7f0e03b1: D-row 10, C-row 9, B-row 7+shift/del)
+     with Halmak geometry: 9 keys per row. Row 3 keeps stock shift (left) and backspace
+     (right) at weight 150; the nine letters share the remaining width. The invisible
+     stock middle spacers (visibility=gone, 0.0dip) are dropped. Position ids D01-D09,
+     C01-C09, B01-B09 are the stock Gboard phone position ids, so stock function-key
+     mappings (shift/backspace) in other definition files keep working. -->
+<LinearLayout style="{{0x7f15033f}}"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout style="{{0x7f150396}}">
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D01" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D02" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D03" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D04" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D05" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D06" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D07" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D08" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/D09" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+    </LinearLayout>
+    <LinearLayout style="{{0x7f150396}}">
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C01" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C02" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C03" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C04" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C05" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C06" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C07" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C08" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/C09" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+    </LinearLayout>
+    <LinearLayout style="{{0x7f150396}}">
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/key_pos_shift" android:layout_weight="150.0" style="{{0x7f1506bd}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B01" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B02" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B03" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B04" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B05" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B06" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B07" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B08" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/B09" android:layout_weight="100.0" style="{{0x7f1506d4}}" />
+        <com.google.android.libraries.inputmethod.widgets.SoftKeyView android:id="@id/key_pos_del" android:layout_weight="150.0" style="{{0x7f1506bd}}" />
+    </LinearLayout>
+</LinearLayout>

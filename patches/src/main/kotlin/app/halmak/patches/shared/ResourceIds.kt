@@ -1,0 +1,91 @@
+package app.halmak.patches.shared
+
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.packageMetadata
+import org.w3c.dom.Element
+
+/**
+ * Gboard ships with obfuscated resource names, so resources are addressed by
+ * their ids and translated to the decoded names through `public.xml`.
+ *
+ * Adapted from twelvehouse/gboard-ios-style-jp-en-morphe-patches (GPL-3.0):
+ * the patches use the ids of the reference build (18.6.3.1002251336-release),
+ * and a table under `/halmak/ids/` gives the id of the same resource in the
+ * build being patched. For 18.6.3 the table is the identity mapping.
+ * Regenerate tables for other builds with that project's
+ * `tools/map_resource_ids.py` (see HALMAK.md, re-target instructions).
+ */
+class ResourceIds private constructor(
+    private val names: Map<Long, Pair<String, String>>,
+    private val table: Map<Long, Long>?,
+    private val version: String,
+) {
+
+    /** `@type/name` reference for [id]. */
+    fun ref(id: Long): String = entry(id).let { (type, name) -> "@$type/$name" }
+
+    /** Decoded file path of a file resource such as a layout or an xml, in the default configuration. */
+    fun path(id: Long): String = entry(id).let { (type, name) -> "res/$type/$name.xml" }
+
+    /** Decoded name of [id], for example to build an attribute name such as `app:<name>`. */
+    fun name(id: Long): String = entry(id).second
+
+    /**
+     * Replaces placeholders so XML bundled with the patches can refer to obfuscated resources:
+     * `{{0x7f0e0701}}` becomes the reference `@type/name`, and `{{name:0x7f0405f3}}` the bare name.
+     */
+    fun expand(text: String): String = PLACEHOLDER.replace(text) { match ->
+        val id = match.groupValues[2].removePrefix("0x").toLong(16)
+        if (match.groupValues[1] == "name:") name(id) else ref(id)
+    }
+
+    private fun entry(id: Long): Pair<String, String> {
+        val actual = if (table == null) id else table[id] ?: error(
+            "Resource 0x${id.toString(16)} is missing from the id table of Gboard $version. " +
+                "Generate the table again (see HALMAK.md, re-target instructions)",
+        )
+        return names[actual] ?: error("Resource 0x${actual.toString(16)} is missing from public.xml")
+    }
+
+    companion object {
+        private val PLACEHOLDER = Regex("""\{\{(name:)?(0x[0-9a-fA-F]{8})}}""")
+
+        /** Version names end with the ABI, but every ABI build of a version has the same resources. */
+        private val ABI_SUFFIX = Regex("-(arm64-v8a|armeabi-v7a|x86_64|x86)$")
+
+        /** Reads `public.xml` of the APK being patched. Call it from a patch's execute block. */
+        fun read(): ResourceIds {
+            val version = packageMetadata.versionName.replace(ABI_SUFFIX, "")
+            check(version in Constants.GBOARD_VERSIONS) {
+                "Gboard $version is not supported: its resource ids are unknown. " +
+                    "Supported: ${Constants.GBOARD_VERSIONS.keys.joinToString()}"
+            }
+            val table = Constants.GBOARD_VERSIONS[version]?.let(::readTable)
+
+            val names = HashMap<Long, Pair<String, String>>()
+            document("res/values/public.xml").use { document ->
+                val publics = document.getElementsByTagName("public")
+                for (i in 0 until publics.length) {
+                    val element = publics.item(i) as Element
+                    val id = element.getAttribute("id").removePrefix("0x").toLongOrNull(16) ?: continue
+                    names[id] = element.getAttribute("type") to element.getAttribute("name")
+                }
+            }
+            return ResourceIds(names, table, version)
+        }
+
+        /** Reads `/halmak/ids/<name>.txt`: lines of "<reference id> <id in this build>". */
+        private fun readTable(name: String): Map<Long, Long> {
+            val text = ResourceIds::class.java.getResourceAsStream("/halmak/ids/$name.txt")
+                ?.use { it.readBytes().toString(Charsets.UTF_8) }
+                ?: error("Missing resource id table $name")
+            return text.lineSequence()
+                .map { it.substringBefore('#').trim() }
+                .filter { it.isNotEmpty() }
+                .associate { line ->
+                    val (reference, actual) = line.split(Regex("\\s+")).map { it.removePrefix("0x").toLong(16) }
+                    reference to actual
+                }
+        }
+    }
+}

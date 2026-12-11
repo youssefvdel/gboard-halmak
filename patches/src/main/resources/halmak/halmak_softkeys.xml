@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Halmak-only softkey: the literal asterisk at home-row centre (position C05).
+     All letter softkeys are the stock English (US) softkeys from xml 0x7f170fd2, reused
+     by id in halmak_key_mapping.xml, so labels, outputs and long-press popups stay stock
+     English behaviour for the letter shown. The asterisk softkey is new (id added by the
+     patch to res/values/ids.xml); it outputs a literal '*' in every state. -->
+<framework>
+    <softkeys>
+        <softkey id="@id/halmak_key_asterisk" press_data="*" press_label="*" />
+    </softkeys>
+</framework>

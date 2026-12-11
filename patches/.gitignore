@@ -1,0 +1,8 @@
+# Build outputs of this patches project. Never commit built bundles or APKs.
+build/
+*.mpp
+*.apk
+*.aab
+*.keystore
+*.jks
+morphe-signing.key

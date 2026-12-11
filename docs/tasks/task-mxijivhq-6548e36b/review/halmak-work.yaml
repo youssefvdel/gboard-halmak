@@ -1,0 +1,48 @@
+task: "task-mxijivhq-6548e36b"
+reviewer: "judge"
+target: "work"
+round: 2
+verdict: "pass"
+reasons:
+  - "FIND-1 RESOLVED by builder (round 2): HALMAK.md line 216 now reads shnt*aeoi; wrong string sht*aeoi absent (raw grep exit 1; negated check exit 0). Summary rows lines 216-217 are exactly wlrbzqudj / shnt*aeoi / fmvcgpxky = 26 letters each once plus * at C05 (home index 4), consistent with round-1 decoded XML rows. No other finding remains."
+  - "ACC-1 pass: round-1 decode of repo and decoded-patched halmak_key_mapping.xml via en_softkey_inventory.json inverted gave wlrbzqudj / shnt*aeoi / fmvcgpxky in all 5 state blocks (default/SHIFT,CAPS/CAPS+SHIFT/email/URI), 27 entries each; doc spaced rows, position table and now the line-216 compact summary all match word-for-word."
+  - "ACC-2 pass (round-1 evidence stands, not re-run per round-2 instruction): APK SHA-256 2b1c28cf650894ead8a95224ac15fce246e61cd54d11e2149c2a13fc24b30d84, versionCode 176071766, versionName 18.6.3.1002251336-release-arm64-v8a matched scratch apktool.yml; Google cert SHA-256 f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 recomputed via certsha.py; APKMirror URL+date and section-9 re-target present."
+  - "ACC-3 pass (round-1): judge ran ./gradlew buildAndroid at root exit 0, BUILD SUCCESSFUL, patches-1.0.0.mpp 62K produced; rm -rf build patches/build then exit 0."
+  - "ACC-4 pass (round-1): scratch apply1.log Applied Halmak layout (English board), Changed 2 of 22508 classes; decoded-patched halmak body/rows/softkeys/key-mapping present, selector else_if before stock else, softkeys+mapping if appended last; keystore/APKs only in scratch."
+  - "ACC-5 pass (round-1): no on-device success claimed; target/defcache/signature/soak limitations and symbols/long-press v1 decisions present; twelvehouse/MorpheApp GPL credits present."
+  - "ACC-6 pass (round-2 re-checked): hygiene find empty after round-1 cleanup and still empty; no PRIVATE KEY pattern; git status --short shows only builder intended new files plus this review file. No collateral change beyond the one-letter HALMAK.md line-216 fix."
+checks:
+  - cmd: "grep -n sht\\*aeoi HALMAK.md"
+    exit: 1
+    result: "round-2 FIND-1 check: no output, exit 1 = wrong string absent (desired); negated form (! grep -q sht\\*aeoi HALMAK.md) exit 0"
+  - cmd: "grep -n shnt\\*aeoi HALMAK.md && sed -n 214,220p HALMAK.md"
+    exit: 0
+    result: "round-2: line 216 Mapping-table summary: rows emit wlrbzqudj / shnt*aeoi / ; line 217 fmvcgpxky — 26 letters, each exactly once, plus * at C05"
+  - cmd: "python3 verify summary rows wlrbzqudj/shnt*aeoi/fmvcgpxky count+unique+sorted alphabet+star position lines 216-217"
+    exit: 0
+    result: "round-2: all 3 rows present, lengths 9/9/9, letters 26 unique 26 sorted_ok True, star_at_C05 (home index 4) True; matches round-1 decoded XML rows"
+  - cmd: "test -z find(*.apk/*.aab/*.mpp/*.keystore/*.jks excl .git) && ! grep -RInE BEGIN-PRIVATE-KEY-pattern --exclude-dir=.git ."
+    exit: 0
+    result: "round-2 hygiene exit 0: find empty, raw PRIVATE KEY grep exit 1 nomatch, negated compound exit 0"
+  - cmd: "git status --short"
+    exit: 0
+    result: "round-2: only builder files (.editorconfig .gitattributes .gitignore HALMAK.md LICENSE NOTICE build.gradle.kts gradle.properties gradle/ gradlew gradlew.bat patches/ settings.gradle.kts) plus docs/tasks/task-mxijivhq-6548e36b/review/halmak-work.yaml"
+  - cmd: "python3 decode repo halmak_key_mapping.xml via en_softkey_inventory.json inverted, all 5 blocks (round-1, summarized)"
+    exit: 0
+    result: "wlrbzqudj/shnt*aeoi/fmvcgpxky default+email+URI; upper in SHIFT,CAPS+CAPS+SHIFT; 27 entries/block, 26 letters once + * at C05; decoded home-row letter-by-letter C01=s C02=h C03=n C04=t C05=* C06=a C07=e C08=o C09=i"
+  - cmd: "python3 decode decoded-patched halmak_key_mapping.xml; normalized compare vs repo; ids completeness (round-1, summarized)"
+    exit: 0
+    result: "patched rows identical to repo; mapping+softkeys MATCH normalized, body/rows hex substance match; 60 referenced ids missing=[] from ids table"
+  - cmd: "sha256sum scratch gboard-18.6.3.apk; apktool.yml; cd scratch && python3 certsha.py (round-1, summarized)"
+    exit: 0
+    result: "SHA-256 2b1c28cf650894ead8a95224ac15fce246e61cd54d11e2149c2a13fc24b30d84 size 79288776; 176071766/18.6.3.1002251336-release-arm64-v8a/26/37; cert f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+  - cmd: "./gradlew buildAndroid (round-1 at project root, summarized)"
+    exit: 0
+    result: "BUILD SUCCESSFUL exit 0, patches/build/libs/patches-1.0.0.mpp 62K; then rm -rf build patches/build exit 0"
+  - cmd: "cat scratch apply1.log; cat decoded-patchedres xml_0x7f1707ec.xml selector (round-1, summarized)"
+    exit: 0
+    result: "Applied Halmak layout (English board) exit 0, Changed 2 of 22508 classes; English else_if halmak_body before stock else; halmak_softkeys+halmak_key_mapping if appended last; keystore/APKs only in scratch"
+  - cmd: "grep doc honesty/limitations/credits HALMAK.md (round-1, summarized)"
+    exit: 0
+    result: "NOT verified on device; target/defcache/signature/symbols/long-press limitations; twelvehouse (GPL-3.0) + MorpheApp template credits, LICENSE/NOTICE present"
+findings: []
